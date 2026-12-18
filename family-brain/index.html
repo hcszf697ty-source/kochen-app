@@ -93,6 +93,10 @@ dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 .bc{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .bc .btn{width:100%}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;gap:4px;flex:0 0 auto}.seg button{border:1px solid var(--line);background:transparent;border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px;color:var(--mute)}.seg button.on.da{background:var(--oks);border-color:transparent;color:light-dark(#2e6b4b,#a8e0c2);font-weight:700}.seg button.on.wenig{background:var(--sun);border-color:transparent;color:var(--sunk);font-weight:700}.seg button.on.leer{background:var(--hots);border-color:transparent;color:var(--hot);font-weight:700}
+.stx{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:0 0 auto}.stx .fld{max-width:10.5em;min-height:40px;padding:4px 8px}
+.hint{background:var(--hots);color:var(--hot);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}.hint.y{background:var(--sun);color:var(--sunk)}
+#stF .sm.tag{min-height:40px}
 .big{font-size:34px;font-weight:800;line-height:1.1}
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red)}
@@ -152,8 +156,17 @@ details.ck ul{margin:4px 0;padding-left:20px}
     <a class="btn" href="https://web.getbring.com/" style="display:inline-grid;place-items:center;text-decoration:none">Bring! öffnen</a>
     <h3>Zettel für Bring!</h3>
     <form class="add" id="bringForm"><textarea id="bT" placeholder="Zutaten sammeln, eine pro Zeile"></textarea><button class="btn y" type="button" id="bCopy">Kopieren</button><button class="sm" type="button" id="bClear">Leeren</button></form>
-    <p class="note">Bei jedem Rezept gibt es „Zutaten auf den Zettel“. Dann kopieren und in Bring! einfügen. Bring! lässt sich von außen nicht direkt anbinden.</p></section>
+    <button class="btn" type="button" id="bBought" style="margin-top:8px;width:100%">Eingekauft: alles in den Vorrat</button>
+    <p class="note">„Zutaten auf den Zettel“ lässt weg, was laut Vorrat schon da ist. Was im Vorrat auf „wenig“ oder „leer“ steht, kommt automatisch auf den Zettel. Nach dem Einkauf auf „Eingekauft“ tippen: Alles vom Zettel landet im Vorrat und der Zettel ist wieder leer. Was es nicht gab, vorher einfach vom Zettel löschen. Bring! lässt sich von außen nicht direkt anbinden.</p></section>
   </div>
+  <section class="box" id="stockBox" style="margin-top:16px"><h2>Vorrat <small id="stCount"></small></h2>
+   <div class="pills" id="stF"></div>
+   <input class="fld" id="stQ" type="search" placeholder="Haben wir … ? z. B. Feta" aria-label="Im Vorrat suchen" style="width:100%;margin-top:10px">
+   <div id="stHint"></div>
+   <ul class="l" id="stList"></ul>
+   <details class="ck"><summary>Etwas in den Vorrat legen</summary>
+    <form class="add" id="stForm"><input type="text" id="sN" placeholder="z. B. Feta" required><select id="sP" aria-label="Wo?"></select><input type="date" id="sE" aria-label="Haltbar bis"><button class="btn">Dazu</button></form></details>
+   <p class="note">Da, wenig, leer: Ein Tipp genügt. Nach dem Kochen fragt die App, was noch da ist. Was lange nicht bestätigt wurde, steht unter „Prüfen“.</p></section>
   <section class="box" style="margin-top:16px"><h2>Rezepte <small id="recCount"></small></h2>
    <input class="fld" id="recQ" type="search" placeholder="Rezept suchen" aria-label="Rezept suchen" style="width:100%;margin-bottom:10px">
    <div id="recipes"></div>
@@ -206,7 +219,10 @@ details.ck ul{margin:4px 0;padding-left:20px}
  <details class="note"><summary>Untis-Stundenplan der Kinder einbinden</summary>In WebUntis mit dem Zugang des Kindes anmelden → Profil → Freigaben → iCal-Link kopieren. In Google Kalender am Computer: „Weitere Kalender“ → + → „Per URL“ → Link einfügen. Danach erscheint er hier in der Liste. Google aktualisiert solche Abos nur alle paar Stunden; kurzfristige Vertretungen siehst du zuverlässig nur in Untis.</details>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="sm" value="cancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div>
 </form></dialog>
-<dialog id="rdlg"><div id="rBody"></div><form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn y" type="button" id="rToBring">Zutaten auf den Zettel</button><button class="btn">Schließen</button></form></dialog>
+<dialog id="rdlg"><div id="rBody"></div><form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn y" type="button" id="rToBring">Zutaten auf den Zettel</button><button class="btn y" type="button" id="rCooked">Gekocht</button><button class="btn">Schließen</button></form></dialog>
+<dialog id="cdlg"><h2 id="cTitle">Gekocht</h2><p class="m" id="cSub">Was ist jetzt noch da?</p><ul class="l" id="cList"></ul>
+ <form class="add" id="cAddF"><input type="text" id="cAdd" list="stNames" placeholder="Weiteres verbraucht …" aria-label="Weiteres verbraucht"><button class="sm">Dazu</button></form><datalist id="stNames"></datalist>
+ <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn">Fertig</button></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -227,7 +243,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fE=x=>x.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 $('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 
-const KINDS=['tasks','events','meals','chores','meds','config','recipes','claims','duty','books'];
+const KINDS=['tasks','events','meals','chores','meds','config','recipes','claims','duty','books','stock'];
 const S={};KINDS.forEach(k=>S[k]=[]);S.priv=[];
 let db=null,me=null,mode='nur auf diesem Gerät';
 let iam=(()=>{try{return localStorage.getItem('fb_iam')||''}catch(e){return ''}})();
@@ -436,7 +452,59 @@ const recBy=n=>S.recipes.find(r=>(r.name||'').toLowerCase()===String(n||'').trim
 const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}`;
 let openRec=null;
 function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
-function toBring(id){const r=get('recipes',id);if(!r)return;const cur=$('bT').value.trim();const t=(cur?cur+'\n':'')+(r.ingr||[]).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});toast('Zutaten stehen auf dem Bring-Zettel')}
+function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[];const need=all.filter(l=>!S.stock.some(s=>s.st==='da'&&usesIngr(s,l)));
+ const cur=$('bT').value.trim();const have=new Set(cur.split('\n').map(stKey));const add=need.filter(l=>!have.has(stKey(l)));
+ const t=[cur,...add].filter(Boolean).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});
+ const skip=all.length-need.length;toast((add.length?add.length+' Zutaten auf dem Zettel':'Nichts Neues auf dem Zettel')+(skip?' · '+skip+' schon im Vorrat':''))}
+// ---------- Vorrat ----------
+const PL={kuehl:'Kühlschrank',tk:'Gefrierschrank',vorrat:'Vorratsschrank',haus:'Haushalt'};
+const STL={da:'Da',wenig:'Wenig',leer:'Leer'};
+const norm=x=>String(x||'').toLowerCase().replace(/[^a-zäöüß ]/g,' ').replace(/\s+/g,' ').trim();
+const UNIT=/^\s*(ca\.?\s*)?[\d.,\/½¼¾-]+\s*(x|g|gr|kg|ml|l|cl|stk\.?|stück|pck\.?|packung(en)?|päckchen|dosen?|bund|el|tl|becher|gläser|glas|prisen?|scheiben?|zehen?|beutel|flaschen?|netz|handvoll|tassen?)?\.?\s+/i;
+const cleanName=x=>String(x||'').replace(UNIT,'').replace(/\(.*?\)/g,'').replace(/,.*$/,'').replace(/\s+/g,' ').trim();
+const stem=w=>w.length>4?w.replace(/(en|n|e|s)$/,''):w;
+const stKey=x=>norm(cleanName(x)).split(' ').map(stem).join(' ');
+const findStock=n=>S.stock.find(s=>stKey(s.name)===stKey(n));
+function usesIngr(st,line){const L=' '+norm(line)+' ';const ws=norm(cleanName(st.name)).split(' ').filter(w=>w.length>2);return ws.length>0&&ws.every(w=>L.includes(stem(w)))}
+function guessPlace(n){const x=n.toLowerCase();
+ if(/\btk\b|tiefk|gefr|eiscreme|^eis\b|pommes|fischstäbchen/.test(x))return 'tk';
+ if(/klopapier|toilettenpapier|spülmittel|tabs|waschmittel|müllbeutel|küchenrolle|zahnpasta|shampoo|duschgel|seife|schwamm|folie|backpapier|batterie|taschentücher/.test(x))return 'haus';
+ if(/milch|joghurt|quark|käse|butter|sahne|schmand|mozzarella|feta|halloumi|\beier?\b|wurst|schinken|salami|hähnchen|huhn|pute|hack|fleisch|lachs|fisch|garnele|tofu|salat|rucola|spinat|gurke|zucchini|paprika|brokkoli|blumenkohl|champignon|pilz|beeren|kräuter|petersilie|schnittlauch|basilikum|hefe|pesto|aufstrich|skyr|kefir|crème|creme|margarine|lauch|möhre|karotte|sellerie/.test(x))return 'kuehl';
+ return 'vorrat'}
+const dDiff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+function stState(s){const out={};if(s.exp){const d=dDiff(s.exp,TODAY);if(d<0)out.exp={lbl:'abgelaufen seit '+fmt(s.exp),late:true};else if(d<=3)out.exp={lbl:d===0?'heute verbrauchen':'bis '+fmt(s.exp)+' verbrauchen',soon:true};else out.exp={lbl:'bis '+fmt(s.exp)}}
+ out.stale=s.st!=='leer'&&(!s.chk||dDiff(TODAY,s.chk)>14);return out}
+function bringAdd(name){const cur=$('bT').value.trim();const lines=cur?cur.split('\n'):[];if(lines.some(l=>stKey(l)===stKey(name)))return false;const t=[...lines,name].join('\n');$('bT').value=t;put('config',{id:'bring',text:t});return true}
+function setSt(id,st){const o=get('stock',id);if(!o)return;put('stock',{...o,st,chk:TODAY});if(st!=='da'&&bringAdd(o.name))toast(o.name+' steht auf dem Einkaufszettel')}
+function bought(){const lines=$('bT').value.split(/[,\n]/).map(cleanName).filter(Boolean);if(!lines.length){toast('Der Zettel ist leer');return}
+ const seen=new Set();let n=0;for(const name of lines){const k=stKey(name);if(seen.has(k))continue;seen.add(k);const o=findStock(name);
+  put('stock',o?{...o,st:'da',chk:TODAY,bought:TODAY}:{name:name.charAt(0).toUpperCase()+name.slice(1),place:guessPlace(name),st:'da',chk:TODAY,bought:TODAY});n++}
+ $('bT').value='';put('config',{id:'bring',text:''});toast(n+' Sachen im Vorrat. Haltbarkeit bei Frischem gern nachtragen');stF='neu';location.hash='#essen'}
+let stF='',cook=null;
+function stRow(s,compact){const x=stState(s),st=s.st||'da';
+ const meta=[PL[s.place]||PL.vorrat,x.exp?`<span class="${x.exp.late?'late':''}">${esc(x.exp.lbl)}</span>`:'',x.stale?'lange nicht geprüft':(s.chk?'geprüft '+(s.chk===TODAY?'heute':fmt(s.chk)):'')].filter(Boolean).join(' · ');
+ return `<li data-sid="${esc(s.id)}"><div class="tx"><span>${esc(s.name)}</span><div class="m">${meta}</div></div>${compact?'':`<div class="stx"><select class="fld" data-sp aria-label="Wo?">${Object.entries(PL).map(([k,l])=>`<option value="${k}"${(s.place||'vorrat')===k?' selected':''}>${l}</option>`).join('')}</select><input type="date" class="fld" data-se value="${esc(s.exp||'')}" aria-label="Haltbar bis"></div>`}<div class="seg">${Object.entries(STL).map(([k,l])=>`<button type="button" data-st="${k}" class="${k}${st===k?' on':''}">${l}</button>`).join('')}${compact?'':'<button type="button" data-sdel aria-label="Aus dem Vorrat löschen">✕</button>'}</div></li>`}
+function renderStock(){
+ const all=S.stock,q=norm($('stQ').value);const st=s=>stState(s);
+ const F=[['','Alle',()=>true],['kuehl','Kühlschrank',s=>s.place==='kuehl'],['tk','Gefrierschrank',s=>s.place==='tk'],['vorrat','Vorratsschrank',s=>(s.place||'vorrat')==='vorrat'],['haus','Haushalt',s=>s.place==='haus'],
+  ['nach','Nachkaufen',s=>s.st==='wenig'||s.st==='leer'],['bald','Bald verbrauchen',s=>{const e=st(s).exp;return e&&(e.soon||e.late)&&s.st!=='leer'}],['pruef','Prüfen',s=>st(s).stale],['neu','Neu eingekauft',s=>s.bought===TODAY]];
+ if(!F.some(f=>f[0]===stF))stF='';
+ $('stF').innerHTML=F.map(([k,l,f])=>{const n=all.filter(f).length;return (k==='neu'&&!n&&stF!=='neu')?'':`<button class="sm${k===stF?' tag':''}" data-stf="${k}">${l} ${n}</button>`}).join('');
+ const fn=F.find(f=>f[0]===stF)[2];
+ const ord={leer:0,wenig:1,da:2},pord={kuehl:0,tk:1,vorrat:2,haus:3};
+ const rows=all.filter(s=>fn(s)&&(!q||norm(s.name).includes(q))).sort((a,b)=>(pord[a.place]??2)-(pord[b.place]??2)||(ord[a.st]??2)-(ord[b.st]??2)||a.name.localeCompare(b.name));
+ $('stCount').textContent=all.length?all.length+' Sachen':'';
+ const late=all.filter(s=>s.st!=='leer'&&st(s).exp&&st(s).exp.late).length,soon=all.filter(s=>s.st!=='leer'&&st(s).exp&&st(s).exp.soon).length;
+ $('stHint').innerHTML=(late?`<div class="hint">${late===1?'1 Sache ist':late+' Sachen sind'} abgelaufen. Bitte prüfen und auf „Leer“ setzen.</div>`:'')+(soon?`<div class="hint y">${soon===1?'1 Sache sollte':soon+' Sachen sollten'} bald verbraucht werden.</div>`:'');
+ const el=$('stList');if(!el.contains(document.activeElement)||document.activeElement.tagName==='BUTTON')el.innerHTML=rows.map(s=>stRow(s,false)).join('')||`<li class="empty">${all.length?(q?'Nicht im Vorrat. Ab auf den Zettel?':'Hier ist gerade nichts.'):'Noch leer. Nach dem nächsten Einkauf „Eingekauft“ tippen, dann füllt sich der Vorrat von selbst.'}</li>`;
+ $('stNames').innerHTML=all.map(s=>`<option value="${esc(s.name)}">`).join('');
+ if(cook&&$('cdlg').open){const items=cook.ids.map(id=>get('stock',id)).filter(Boolean);
+  $('cList').innerHTML=items.map(s=>stRow(s,true)).join('')||'<li class="empty">Keine Vorräte zugeordnet. Unten eintippen, was verbraucht wurde.</li>'}
+}
+function openCook(dish,ingr){const ids=S.stock.filter(s=>s.st!=='leer'&&(ingr||[]).some(l=>usesIngr(s,l))).map(s=>s.id);cook={dish,ids};
+ $('cTitle').textContent='Gekocht: '+dish;$('cSub').textContent=ids.length?'Das haben wir dafür aus dem Vorrat genommen. Was ist jetzt noch da?':'Was wurde dafür verbraucht?';
+ const m=get('meals',TODAY);if(m&&m.dish===dish&&!m.cooked)put('meals',{...m,cooked:true});
+ $('cdlg').showModal();renderStock()}
 $('rToBring').onclick=()=>openRec&&toBring(openRec);
 
 // ---------- Kochbuch-Register ----------
@@ -512,6 +580,8 @@ function render(){
 
  const due=!iam?[]:S.tasks.filter(t=>!t.done&&t.due&&t.due<=TODAY&&mine(t)).sort((a,b)=>a.due<b.due?-1:1);
  const medDue=!isParent()?[]:S.meds.filter(m=>medState(m).due);
+ const stDue=!isParent()?[]:S.stock.filter(s=>{const e=stState(s).exp;return s.st!=='leer'&&e&&(e.soon||e.late)});
+ const stStale=!isParent()?0:S.stock.filter(s=>stState(s).stale).length;
  const late=due.filter(t=>t.due<TODAY).length+medDue.filter(m=>medState(m).late).length;
  const evToday=evOn(TODAY),school=schoolOn(TODAY);
  const wm=monday(TODAY);
@@ -528,13 +598,16 @@ function render(){
  <div><h2>${iam?'Hallo '+esc(iam)+'! ':''}${all?(late?sach(late,'ist','sind')+' überfällig. Heute zuerst!':sach(all,'steht','stehen')+' heute an.'):'Alles erledigt. Schönen Tag!'}</h2>
  <div>Du siehst nur deine Aufgaben. Gemeinsame Aufgaben („Alle“) sehen alle.${shared?' Dieses iPad wechselt nach 3 Minuten ohne Bedienung zurück zur Namenswahl.':''}</div></div>`;
  $('dueCount').textContent=all?all+' offen':'';
- $('dueList').innerHTML=(due.map(t=>taskLi(t,true)).join('')+medDue.map(m=>{const s=medState(m);return `<li><span class="tag r" aria-hidden="true">+</span><div class="tx"><span>${s.lbl==='Datum fehlt'?'Verfallsdatum nachtragen: ':'Aussortieren: '}${esc(m.name)}</span><div class="m">Hausapotheke · ${s.lbl}</div></div><a class="sm" href="#zuhause" style="text-decoration:none;display:grid;place-items:center">Öffnen</a></li>`}).join(''))||'<li class="empty">Nichts fällig.</li>';
+ $('dueList').innerHTML=(due.map(t=>taskLi(t,true)).join('')+medDue.map(m=>{const s=medState(m);return `<li><span class="tag r" aria-hidden="true">+</span><div class="tx"><span>${s.lbl==='Datum fehlt'?'Verfallsdatum nachtragen: ':'Aussortieren: '}${esc(m.name)}</span><div class="m">Hausapotheke · ${s.lbl}</div></div><a class="sm" href="#zuhause" style="text-decoration:none;display:grid;place-items:center">Öffnen</a></li>`}).join('')
+  +stDue.map(s=>{const e=stState(s).exp;return `<li><span class="tag ${e.late?'r':''}" aria-hidden="true">!</span><div class="tx"><span>${e.late?'Abgelaufen: ':'Bald verbrauchen: '}${esc(s.name)}</span><div class="m">${esc(PL[s.place]||PL.vorrat)} · ${esc(e.lbl)}</div></div><a class="sm" href="#essen" data-stf="bald" style="text-decoration:none;display:grid;place-items:center">Vorrat</a></li>`}).join('')
+  +(stStale>=5?`<li><span class="tag" aria-hidden="true">?</span><div class="tx"><span>Vorrat-Check: ${stStale} Sachen lange nicht bestätigt</span><div class="m">Kurz durchtippen: da, wenig oder leer</div></div><a class="sm" href="#essen" data-stf="pruef" style="text-decoration:none;display:grid;place-items:center">Prüfen</a></li>`:''))||'<li class="empty">Nichts fällig.</li>';
  $('todayDuty').innerHTML=dk.map(k=>dutiesFor(k,wm).filter(d=>!d.need&&!(d.owner==='shared'&&k!==dk[0])).map(d=>dutyRow(d,TODAY,k,true)).join('')).join('')||(iam?'<li class="empty">'+(isKid()?'Keine Pflicht heute.':'Pflicht haben nur die Kinder. Abnehmen geht im Tab Bonus.')+'</li>':'<li class="empty">Tippe oben auf deinen Namen.</li>');
  $('todayEv').innerHTML=evToday.map(e=>`<li><div class="tx"><span>${esc(e.title)}</span><div class="m">${esc(e.time?e.time+(e.end?'–'+e.end:''):'ganztägig')}${e.who&&e.who!=='Alle'?' · '+esc(e.who):''} · ${esc(e.src||'App')}</div></div></li>`).join('')||'<li class="empty">Keine Termine heute.</li>';
  $('todaySchool').innerHTML=school.map(x=>`<li><div class="tx"><span><b>${esc(x.label)}</b>: ${esc(x.from)}–${esc(x.to)}</span><div class="m">${x.n} Stunden · ${esc(x.first)}</div></div></li>`).join('')||`<li class="empty">${schoolCals().length?'Heute keine Schule.':'Noch kein Stundenplan verbunden (⚙ → Kalender).'}</li>`;
  $('calState').textContent=gMsg;
  const tm=get('meals',TODAY),tr=tm&&recBy(tm.dish);
- $('todayMeal').innerHTML=tm&&tm.dish?`<b style="color:var(--ink)">${esc(tm.dish)}</b> ${tr?`<button class="sm" data-rec="${esc(tr.id)}">Rezept</button>`:''}`:'Noch nichts geplant. Im Tab Essen eintragen.';
+ const soonF=S.stock.filter(s=>{const e=stState(s).exp;return s.st!=='leer'&&e&&e.soon}).map(s=>s.name);
+ $('todayMeal').innerHTML=(tm&&tm.dish?`<b style="color:var(--ink)">${esc(tm.dish)}</b> ${tr?`<button class="sm" data-rec="${esc(tr.id)}">Rezept</button>`:''} ${tm.cooked?'<span class="tag g">gekocht</span>':`<button class="sm" data-cook>Gekocht</button>`}`:'Noch nichts geplant. Im Tab Essen eintragen.')+(soonF.length?`<div class="m" style="margin-top:6px">Bald verbrauchen: ${esc(soonF.join(', '))}</div>`:'');
  $('todayChore').innerHTML=S.chores.filter(c=>{const s=rotStep(c,wm);return s&&mineW(s.who)}).map(c=>{const s=rotStep(c,wm);return s?`<li><div class="tx"><span>${esc(s.t||c.title)}</span><div class="m">${WDL[+c.wd]||''} · <b>${esc(s.who)}</b></div></div></li>`:''}).join('')+(kids().length>1&&(!iam||isKid())?kids().filter(k=>k!==badWho(wm)&&mineW(k)).map(k=>`<li><div class="tx"><span>Spüler-Woche</span><div class="m">täglich · <b>${esc(k)}</b></div></div></li>`).join(''):'')||'<li class="empty">Diese Woche keine Putz-Mission für dich.</li>';
 
  // Kalender
@@ -564,6 +637,7 @@ function render(){
  $('meds').innerHTML=S.meds.slice().sort((a,b)=>(a.exp||'0')<(b.exp||'0')?-1:1).map(m=>{const s=medState(m);return `<li data-k="meds" data-id="${esc(m.id)}"><div class="tx"><span>${esc(m.name)}</span><div class="m">${s.due?`<span class="${s.late?'late':''}">${s.lbl}</span>`:s.lbl}</div></div>${m.exp?'':`<input type="month" data-a="exp" aria-label="Haltbar bis" class="fld" style="max-width:10em;flex:0 0 auto">`}<button class="sm" data-a="x">entsorgt</button></li>`}).join('')||'<li class="empty">Noch nichts eingetragen.</li>';
 
  $('medBox').hidden=!isParent();
+ renderStock();
  renderBonus();
 
  // Privat
@@ -629,6 +703,23 @@ $('bT').addEventListener('change',()=>put('config',{id:'bring',text:$('bT').valu
 $('bClear').onclick=()=>{$('bT').value='';put('config',{id:'bring',text:''})};
 $('bCopy').onclick=async()=>{const v=$('bT').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).join('\n');if(!v){toast('Der Zettel ist leer');return}
  try{await navigator.clipboard.writeText(v);toast('Kopiert. Jetzt in Bring! einfügen')}catch(e){$('bT').select();toast('Kopieren ging nicht. Der Text ist markiert')}};
+$('bBought').onclick=bought;
+$('rCooked').onclick=()=>{const r=openRec&&get('recipes',openRec);if(!r)return;$('rdlg').close();openCook(r.name,r.ingr)};
+$('sP').innerHTML=Object.entries(PL).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('sN').addEventListener('change',()=>{$('sP').value=guessPlace($('sN').value)});
+$('stQ').addEventListener('input',renderStock);
+$('stForm').addEventListener('submit',e=>{e.preventDefault();const n=$('sN').value.trim();if(!n)return;const o=findStock(n);
+ put('stock',o?{...o,st:'da',chk:TODAY,exp:$('sE').value||o.exp||'',place:$('sP').value}:{name:n,place:$('sP').value,st:'da',chk:TODAY,exp:$('sE').value||''});e.target.reset();toast(n+' liegt im Vorrat')});
+$('cAddF').addEventListener('submit',e=>{e.preventDefault();const n=$('cAdd').value.trim();if(!n||!cook)return;let o=findStock(n);
+ if(!o){toast(n+' ist nicht im Vorrat');return}if(!cook.ids.includes(o.id))cook.ids.push(o.id);$('cAdd').value='';renderStock()});
+document.addEventListener('click',e=>{
+ const f=e.target.closest('[data-stf]');if(f){stF=f.dataset.stf;renderStock();return}
+ const c=e.target.closest('[data-cook]');if(c){const m=get('meals',TODAY);if(!m)return;const r=recBy(m.dish);openCook(m.dish,r?r.ingr:[]);return}
+ const b=e.target.closest('[data-st],[data-sdel]');if(!b)return;const li=b.closest('[data-sid]');if(!li)return;
+ if(b.hasAttribute('data-sdel')){const o=get('stock',li.dataset.sid);if(o&&confirm(o.name+' aus dem Vorrat löschen?'))del('stock',o.id);return}
+ setSt(li.dataset.sid,b.dataset.st)});
+document.addEventListener('change',e=>{const t=e.target,li=t.closest&&t.closest('[data-sid]');if(!li)return;const o=get('stock',li.dataset.sid);if(!o)return;
+ if(t.hasAttribute('data-sp'))put('stock',{...o,place:t.value});if(t.hasAttribute('data-se'))put('stock',{...o,exp:t.value})});
 $('setBtn').onclick=()=>{const f=cfg('family');$('famIn').value=fam().filter(n=>n!=='Alle').join(', ');$('famKids').value=(f.kids||[]).join(', ');$('famMin').value=(f.minutes||[]).join(', ');$('famShared').checked=shared;$('dlg').showModal();pickCals()};
 $('dlg').addEventListener('close',()=>{if($('dlg').returnValue==='ok'){put('config',{id:'family',names:list($('famIn').value),kids:list($('famKids').value),minutes:list($('famMin').value)});saveCals()}shared=$('famShared').checked;try{localStorage.setItem('fb_shared',shared?'1':'0')}catch(x){}poke();render()});
 
