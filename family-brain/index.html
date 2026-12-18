@@ -99,6 +99,12 @@ dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 #stF .sm.tag{min-height:40px}
 .seg button.on.fehlt{background:var(--hots);border-color:transparent;color:var(--hot);font-weight:700}
 #medBox{grid-column:1/-1}
+.pl li{align-items:flex-start}.pl .pday{flex:0 0 5.5em;font-weight:700;padding-top:2px;border:0;min-height:0}
+.pl .dish{font-weight:700}.pl .why{font-size:13px;color:var(--mute)}
+.pl .acts{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;padding-left:5.5em}
+.pl .acts .fld{min-height:40px;padding:4px 8px;flex:1 1 12em;max-width:22em}
+.pl li.lock .dish::after{content:" ✓";color:light-dark(#2e6b4b,#a8e0c2)}
+@media (max-width:600px){.pl .acts{padding-left:0}}
 .mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .mstats button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 4px;min-height:64px;color:var(--mute);font-size:13px}
 .mstats button b{display:block;font-size:26px;font-weight:800;line-height:1.1;color:var(--ink)}
@@ -159,6 +165,11 @@ details.ck ul{margin:4px 0;padding-left:20px}
  </div>
 
  <div class="view" id="v-essen">
+  <section class="box" id="planBox"><h2>Wochenvorschlag <small>aus euren echten Rezepten</small></h2>
+   <div class="pills" id="plWk"></div>
+   <div id="plBody"></div>
+   <details class="ck" style="margin-top:10px"><summary>Vorlieben für die Vorschläge</summary><div id="plPrefs"></div></details>
+  </section>
   <div class="grid">
    <section class="box"><h2>Wochenplan Essen</h2><div id="meals"></div>
     <p class="note">Gericht eintippen oder aus den Rezepten wählen. Gespeichert wird, sobald du das Feld verlässt. Basis vegetarisch und glutenfrei, Fleisch optional dazu.</p></section>
@@ -306,7 +317,7 @@ function taskLi(t,showMove){
  const d=t.due?diff(t.due):null;
  const when=t.due?(d<0?`<span class="late">${-d===1?'seit gestern':'seit '+(-d)+' Tagen'} überfällig</span>`:d===0?'heute':fmt(t.due)):'ohne Datum';
  const r=repTxt(t);
- return `<li data-k="tasks" data-id="${esc(t.id)}"><button class="chk" data-a="done" aria-label="Erledigt"></button><div class="tx"><span>${esc(t.title)}</span><div class="m">${when}${r?' · '+esc(r):''}${t.who&&t.who!=='Alle'?' · <b>'+esc(t.who)+'</b>':''}</div></div>${showMove?'<button class="sm" data-a="p1">+1 Tag</button><button class="sm" data-a="we">Wochenende</button>':'<button class="sm" data-a="x" aria-label="Löschen">✕</button>'}</li>`;
+ return `<li data-k="tasks" data-id="${esc(t.id)}"><button class="chk" data-a="done" aria-label="Erledigt"></button><div class="tx"><span>${esc(t.title)}</span><div class="m">${when}${r?' · '+esc(r):''}${t.who&&t.who!=='Alle'?' · <b>'+esc(t.who)+'</b>':''}</div></div>${/essen.*plan/i.test(t.title)?'<a class="sm" href="#essen" style="text-decoration:none;display:grid;place-items:center">Vorschlag</a>':''}${showMove?'<button class="sm" data-a="p1">+1 Tag</button><button class="sm" data-a="we">Wochenende</button>':'<button class="sm" data-a="x" aria-label="Löschen">✕</button>'}</li>`;
 }
 
 // ---------- Hausapotheke ----------
@@ -474,6 +485,96 @@ function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[]
  const cur=$('bT').value.trim();const have=new Set(cur.split('\n').map(stKey));const add=need.filter(l=>!have.has(stKey(l)));
  const t=[cur,...add].filter(Boolean).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});
  const skip=all.length-need.length;toast((add.length?add.length+' Zutaten auf dem Zettel':'Nichts Neues auf dem Zettel')+(skip?' · '+skip+' schon im Vorrat':''))}
+// ---------- Wochenvorschlag ----------
+const DEV={TM:'Thermomix',HF:'Heißluftfritteuse',HO:'Herd/Ofen'};
+const MEAT=/hähnchen|chicken|huhn|hühn|pute|lachs|thunfisch|garnel|kabeljau|fisch|hack|frikadell|bifteki|cevapcici|bratwurst|würstchen|wurst|schinken|bacon|speck|kasseler|rind|beef|schwein|kotelett|lamm|ente|leberkäse|salami|gyros|steak|schnitzel|roulade|surf n|big mac|cheeseburger|chili con carne|bolognese|kilokick|mett|zwiebel-schinken|cordon/i;
+const MAIN=/pfanne|auflauf|gratin|lasagne|curry|suppe|eintopf|topf|risotto|nudel|pasta|spaghetti|linguine|gnocchi|frikadell|burger|pizza|flammkuchen|hähnchen|chicken|lachs|garnel|kabeljau|fisch|gulasch|hack|bällchen|bifteki|cevapcici|schnitzel|roulade|braten|kotelett|steak|gefüllte|shakshuka|menemen|frittata|omelette|nuggets|spiesse|puffer|gemüse|calzone|cannelloni|tacos|bowl|geschnetzelt|frikassee|currywurst|würstchen|bratwurst|kasseler|leberkäse|börek|medaillons|filet|halloumi|ofenkäse|camembert|tikka|arrabiata|zucchini-spaghetti|blumenkohlbombe|bratreis|cordon|kuchen/i;
+const NOTMAIN=/dip|sauce$|aioli|ketchup|pesto$|aufstrich|creme$|hummus|röllchen|schiffchen|sushi|salat|snack|chips|knuspriger bacon|küchlein|marmelade|sirup|kaffee|torte|schnitten|törtchen|käsekuchen|kilokick|knusprige zwiebel|pommes|nester|bruschetta|kohlrollen|brot|toast|avocado$|gefüllte avocado|piccolinis|smashed|spargel$|tomaten$|zucchini$|champignons$|paprikas$|gürkchen|blumenkohlreis|blumenkohlpüree$/i;
+const PROT=/hähnchen|chicken|huhn|hühn|pute|lachs|thunfisch|garnel|kabeljau|fisch|hack|frikadell|bratwurst|würstchen|wurst|schinken|bacon|kasseler|rind|beef|schwein|lamm|feta|halloumi|tofu|camembert|ei(er)?\b/i;
+const plCfg=()=>cfg('plan');
+const plPrefs=()=>{const c=plCfg();return{dev:c.dev||['TM','HF','HO'],meat:c.meat??'3',own:c.own!==false,books:c.books!==false,nope:c.nope||[],fav:c.fav||[]}};
+function savePlan(o){put('config',{...plCfg(),id:'plan',...o})}
+function devOf(r){const t=((r.time||'')+' '+(r.name||'')).toLowerCase();return /thermomix/.test(t)?'TM':/heißluft/.test(t)?'HF':'HO'}
+let plPoolC=null,plPoolK='';
+function plPool(){const k=S.recipes.length+'|'+S.books.length;if(plPoolC&&plPoolK===k)return plPoolC;plPoolK=k;
+ const own=S.recipes.map(r=>{const tm=String(r.time||'');return{dish:r.name,name:r.name,src:'own',r,dev:devOf(r),veg:!MEAT.test(r.name),
+  slow:/\b([4-9]\d) ?Min|Ofen/.test(tm),we:/raclette/i.test(r.name),grill:/grill/i.test(tm+r.name),reste:/reste/i.test(r.name),soup:/suppe|eintopf/i.test(r.name)}});
+ const bk=bkAll().filter(x=>(x.k==='Herzhaft'||x.k==='Suppe & Eintopf')&&MAIN.test(x.n)&&!NOTMAIN.test(x.n)).map(x=>({dish:bkLabel(x),name:x.n,src:'book',dev:/^hf/.test(x.b)?'HF':/^km/.test(x.b)?'TM':'HO',
+  veg:!MEAT.test(x.n),soup:x.k==='Suppe & Eintopf'||/suppe|eintopf|topf\b/i.test(x.n),slow:/braten|roulade|lasagne|cannelloni/i.test(x.n)}));
+ return plPoolC=own.concat(bk)}
+function plBusy(d){const e=evOn(d).filter(x=>x.time&&x.time>='16:00');return e.length?e[0]:null}
+function plScore(c,d,ctx){const P=plPrefs();let s=Math.random()+(c.src==='own'?.35:0)+(P.fav.includes(c.dish)?.6:0);const why=[];
+ let soon=[],have=0;for(const st of plHits(c)){if(ctx.su&&ctx.su.has(st.id))continue;const e=stState(st).exp;if(e&&(e.soon||e.late)&&st.exp>=d)soon.push(st.name);else have++}
+ if(soon.length){s+=1.2*soon.length;why.push('verbraucht '+soon.join(', '))}else if(have){s+=.2*have;why.push(have===1?'1 Zutat schon da':have+' Zutaten schon da')}
+ const wd=parse(d).getDay(),busy=plBusy(d);
+ if(busy){if(c.slow)s-=1.5;if(c.dev==='HF')s+=.4;why.push('schnell, weil '+busy.time+' '+busy.title)}else if(wd>=1&&wd<=5&&c.slow)s-=.5;
+ if(ctx.prevDev===c.dev)s-=.3;const pr=(c.name.match(PROT)||[''])[0].toLowerCase();if(pr&&ctx.prots.includes(pr))s-=.7;
+ return{s,why,pr}}
+function plChoose(d,ctx,excl){const P=plPrefs(),mo=parse(d).getMonth()+1,wd=parse(d).getDay();
+ const cand=plPool().filter(c=>(c.src==='own'?P.own:P.books)&&P.dev.includes(c.dev)&&!P.nope.includes(c.dish)&&!ctx.used.has(c.dish)&&!excl.includes(c.dish)&&!ctx.recent.has(norm(c.dish))
+  &&!c.reste&&!(c.grill&&(mo<4||mo>9))&&!(c.we&&wd!==5&&wd!==6)&&!(c.soup&&ctx.soups>=1)&&(c.veg||(P.meat!=='0'&&(P.meat==='x'||ctx.meat<+P.meat))));
+ let best=null;for(const c of cand){const r=plScore(c,d,ctx);if(!best||r.s>best.r.s)best={c,r}}
+ return best}
+function plCtx(days,skip){const wk=days[0];const recent=new Set(S.meals.filter(m=>m.dish&&m.id>=ymd(addDays(parse(wk),-21))&&m.id<wk).map(m=>norm(m.dish)));
+ const ctx={used:new Set(),recent,soups:0,meat:0,prots:[],prevDev:''};
+ for(const d of days){if(d===skip)continue;const x=(plCfg().days||{})[d];if(x&&x.dish)plAdd(ctx,x.dish)}return ctx}
+function plHits(c){return S.stock.filter(st=>st.st!=='leer'&&(c.r?(c.r.ingr||[]).some(l=>usesIngr(st,l)):usesIngr(st,c.name)))}
+function plAdd(ctx,dish){const c=plPool().find(x=>x.dish===dish);ctx.used.add(dish);if(!c)return;ctx.su=ctx.su||new Set();for(const st of plHits(c))ctx.su.add(st.id);if(c.soup)ctx.soups++;if(!c.veg)ctx.meat++;const pr=(c.name.match(PROT)||[''])[0].toLowerCase();if(pr)ctx.prots.push(pr)}
+let plWkSel='';
+const plWeek=()=>{const t=parse(TODAY).getDay();const def=(t>=4||t===0)?ymd(addDays(parse(monday(TODAY)),7)):monday(TODAY);if(!plWkSel)plWkSel=def;return plWkSel};
+const plDays=wk=>[...Array(7)].map((_,i)=>ymd(addDays(parse(wk),i))).filter(d=>d>=TODAY);
+function plWhy(dish,d){const c=plPool().find(x=>x.dish===dish);if(!c)return 'eigene Eingabe';const r=plScore(c,d,{prots:[],prevDev:''});
+ return [DEV[c.dev],c.src==='own'?'eigenes Rezept':'Kochbuch',c.veg?'vegetarisch':'',...r.why].filter(Boolean).join(' · ')}
+function plPropose(all){const wk=plWeek(),days=plDays(wk),cur=plCfg().wk===wk?{...(plCfg().days||{})}:{};
+ for(const d of days){if(!cur[d]){const m=get('meals',d);if(m&&m.dish)cur[d]={dish:m.dish,lock:true}}}
+ const out={};const ctx={used:new Set(),recent:new Set(S.meals.filter(m=>m.dish&&m.id>=ymd(addDays(parse(wk),-21))&&m.id<wk).map(m=>norm(m.dish))),soups:0,meat:0,prots:[],prevDev:''};
+ for(const d of days){if(cur[d]&&(cur[d].lock||!all)){out[d]=cur[d];if(cur[d].dish)plAdd(ctx,cur[d].dish)}}
+ let prevRaclette=false;
+ for(const d of days){if(out[d]){prevRaclette=/raclette/i.test(out[d].dish||'');continue}
+  if(prevRaclette){const rr=S.recipes.find(r=>/reste/i.test(r.name));if(rr){out[d]={dish:rr.name};prevRaclette=false;continue}}
+  const b=plChoose(d,ctx,[]);if(!b)continue;out[d]={dish:b.c.dish};plAdd(ctx,b.c.dish);ctx.prevDev=b.c.dev;prevRaclette=!!b.c.we}
+ savePlan({wk,days:out})}
+function plSwap(d){const wk=plWeek(),days=plDays(wk),cur=plCfg().days||{};const ctx=plCtx(days,d);const old=cur[d]&&cur[d].dish;
+ const seen=(plSwap.seen=plSwap.seen&&plSwap.seen.d===d?plSwap.seen:{d,l:[]});if(old)seen.l.push(old);
+ const b=plChoose(d,ctx,seen.l);if(!b){toast('Keine weiteren Vorschläge. Vorlieben lockern?');return}
+ savePlan({wk,days:{...cur,[d]:{dish:b.c.dish}}})}
+function plTake(){const wk=plWeek(),cur=plCfg().days||{};let n=0;
+ for(const d of plDays(wk)){const x=cur[d];if(!x)continue;const m=get('meals',d);if((m?m.dish:'')!==(x.dish||'')){put('meals',{id:d,dish:x.dish||''});n++}}
+ const locked={};for(const d in cur)locked[d]={...cur[d],lock:true};savePlan({days:locked});toast(n?n+' Tage im Wochenplan':'Wochenplan war schon aktuell')}
+function plShop(){const cur=plCfg().days||{};let add=0;const books=[];
+ for(const d of plDays(plWeek())){const x=cur[d];if(!x||!x.dish)continue;const r=recBy(x.dish);if(r){const before=$('bT').value;toBring(r.id);if($('bT').value!==before)add++}else if(/S\. \d+\)$/.test(x.dish))books.push(x.dish)}
+ plShop.books=books;toast(add?'Zutaten von '+add+' Rezepten auf dem Zettel':'Für eure eigenen Rezepte ist schon alles da oder notiert');renderPlan()}
+function renderPlan(){
+ const wk=plWeek(),this_=monday(TODAY),next=ymd(addDays(parse(this_),7)),P=plPrefs();
+ $('plWk').innerHTML=[[this_,'Diese Woche'],[next,'Nächste Woche']].map(([w,l])=>`<button class="sm${w===wk?' tag':''}" data-plwk="${w}">${l}</button>`).join('');
+ const c=plCfg(),days=plDays(wk),dr=c.wk===wk?(c.days||{}):null;
+ if(!dr){$('plBody').innerHTML=`<p class="m">Die App schlägt für jeden Tag ein Gericht vor: aus euren eigenen Rezepten und den LowCarbBenni-Büchern, abwechselnd mit Thermomix, Heißluftfritteuse und Herd/Ofen. Was bald weg muss, kommt zuerst dran. An Tagen mit Abendterminen gibt es etwas Schnelles.</p><button class="btn" data-pl="go" style="width:100%">Woche vorschlagen</button>`}
+ else{const el=$('plBody');if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  el.innerHTML=`<ul class="l pl">${days.map(d=>{const x=dr[d]||{};const dt=parse(d);
+   return `<li data-pd="${d}" class="${x.lock?'lock':''}"><div class="pday">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.</div><div class="tx"><div class="dish">${x.dish?esc(x.dish):'<span class="m">frei · Reste oder auswärts</span>'}</div>${x.dish?`<div class="why">${esc(plWhy(x.dish,d))}</div>`:''}</div>
+   <div class="acts"><button class="sm" data-pl="swap">Anderer</button><button class="sm${x.lock?' tag':''}" data-pl="lock">${x.lock?'Fest':'Behalten'}</button>${x.dish&&plPool().some(p=>p.dish===x.dish)?`<button class="sm" data-pl="nope" title="Nicht mehr vorschlagen">Mögen wir nicht</button>`:''}<button class="sm" data-pl="free">Frei</button><input class="fld" data-plin list="recList" placeholder="Selbst wählen …" aria-label="Gericht selbst wählen"></div></li>`}).join('')}</ul>
+   <div class="pills" style="margin-top:10px"><button class="btn" data-pl="take">In den Wochenplan</button><button class="btn y" data-pl="shop">Einkaufszettel ergänzen</button><button class="sm" data-pl="all">Alles neu vorschlagen</button></div>
+   ${plShop.books&&plShop.books.length?`<div class="hint y">Zutaten aus dem Buch ergänzen: ${esc(plShop.books.join(' · '))}</div>`:''}
+   <p class="note">„Behalten“ schützt einen Tag vor „Alles neu“. „Mögen wir nicht“ merkt sich die App für immer (rückgängig unter Vorlieben). Die LowCarbBenni-Gerichte kommen ohne Beilage: für die Kinder einfach Kartoffeln, Reis oder Nudeln dazu.</p>`}
+ $('plPrefs').innerHTML=`<div class="pills" style="margin:8px 0">${Object.entries(DEV).map(([k,l])=>`<label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-pdev="${k}"${P.dev.includes(k)?' checked':''}>${l}</label>`).join('')}</div>
+  <div class="pills" style="margin:8px 0"><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-psrc="own"${P.own?' checked':''}>Eigene Rezepte</label><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-psrc="books"${P.books?' checked':''}>Kochbücher</label>
+  <select class="fld" id="plMeat" aria-label="Fleisch und Fisch">${[['0','nur vegetarisch'],['2','Fleisch/Fisch höchstens 2× pro Woche'],['3','Fleisch/Fisch höchstens 3× pro Woche'],['4','Fleisch/Fisch höchstens 4× pro Woche'],['x','Fleisch/Fisch egal']].map(([v,l])=>`<option value="${v}"${P.meat===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  ${P.nope.length?`<p class="m">Nicht mehr vorschlagen:</p><div class="pills">${P.nope.map(n=>`<button class="sm" data-unnope="${esc(n)}" title="Wieder vorschlagen">${esc(n)} ✕</button>`).join('')}</div>`:''}`;
+}
+document.addEventListener('click',e=>{
+ const w=e.target.closest('[data-plwk]');if(w){plWkSel=w.dataset.plwk;renderPlan();return}
+ const u=e.target.closest('[data-unnope]');if(u){const P=plPrefs();savePlan({nope:P.nope.filter(n=>n!==u.dataset.unnope)});return}
+ const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,li=b.closest('[data-pd]'),d=li&&li.dataset.pd,cur={...(plCfg().days||{})};
+ if(a==='go')plPropose(false);else if(a==='all')plPropose(true);else if(a==='take')plTake();else if(a==='shop')plShop();
+ else if(a==='swap')plSwap(d);
+ else if(a==='lock'){cur[d]={...(cur[d]||{dish:''}),lock:!(cur[d]&&cur[d].lock)};savePlan({days:cur})}
+ else if(a==='free'){cur[d]={dish:'',lock:true};savePlan({days:cur})}
+ else if(a==='nope'){const n=cur[d]&&cur[d].dish;if(!n)return;savePlan({nope:[...plPrefs().nope,n]});setTimeout(()=>plSwap(d),0);toast(n+' wird nicht mehr vorgeschlagen')}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.hasAttribute&&t.hasAttribute('data-plin')){const v=t.value.trim();const d=t.closest('[data-pd]').dataset.pd;if(!v)return;t.value='';t.blur();savePlan({days:{...(plCfg().days||{}),[d]:{dish:v,lock:true}}});return}
+ if(t.dataset&&t.dataset.pdev){const P=plPrefs();const dev=t.checked?[...new Set([...P.dev,t.dataset.pdev])]:P.dev.filter(x=>x!==t.dataset.pdev);if(!dev.length){t.checked=true;toast('Mindestens ein Gerät');return}savePlan({dev});return}
+ if(t.dataset&&t.dataset.psrc){savePlan({[t.dataset.psrc]:t.checked});return}
+ if(t.id==='plMeat')savePlan({meat:t.value})});
 // ---------- Hausapotheke ----------
 const SYM=['Kopfschmerzen','Fieber','Schmerzen','Schnupfen','Husten','Halsschmerzen','Durchfall','Übelkeit','Wunden','Insektenstich','Sonnenbrand','Allergie','Prellung'];
 const MEDK=[[/ibu|nurofen|dolormin|aspirin|ass\b|thomapyrin/,'Schmerzen, Kopfschmerzen, Fieber'],[/paracetamol|ben-u-ron|benuron/,'Fieber, Schmerzen, Kopfschmerzen'],[/fieberthermometer|thermometer/,'Fieber'],
@@ -692,6 +793,7 @@ function render(){
  renderMeds();
 
  $('medBox').hidden=!isParent();
+ renderPlan();
  renderStock();
  renderBonus();
 
