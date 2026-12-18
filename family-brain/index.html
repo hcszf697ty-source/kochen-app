@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Brain</title>
+<meta name="claude:search" content="Ein gemeinsames Familien-Cockpit mit Tagesübersicht, Kalender, Essensplan mit Einkaufsliste, wiederkehrenden Haushaltsaufgaben, Putzplan, Hausapotheke mit Verfallsdaten und einem privaten Bereich pro Person. Die Familie hakt Aufgaben ab, verschiebt Termine und plant die Woche. Kräftiges Tomatenrot mit Buttergelb auf Weiß, große runde Schrift, Navigation unten wie in einer Handy-App. Auch: Familienplaner, Haushalts-App, Family Organizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf3,#1a1210);--card:light-dark(#ffffff,#2a1d1a);--ink:light-dark(#22140f,#fbefe6);--mute:light-dark(#6f5a50,#c9b3a6);
+--red:#e8452c;--redd:light-dark(#c2331d,#ff7a62);--sun:#ffd84d;--sunk:#3a2a00;--line:light-dark(#f0e2d6,#3d2b26);--ok:light-dark(#1f7a4d,#6fd39f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--red);color:#fff}
+.top{max-width:1240px;margin:auto;padding:18px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;letter-spacing:-.5px}
+.date{opacity:.9;font-weight:500}
+.sp{flex:1}
+.who{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:0;border-radius:999px;padding:6px 12px;min-height:36px;background:rgba(255,255,255,.18);color:#fff;font-weight:500}
+.chip.on{background:var(--sun);color:var(--sunk)}
+.gear{background:transparent;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:12px;width:44px;height:44px;font-size:20px}
+.stats{max-width:1240px;margin:auto;padding:14px 16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:rgba(0,0,0,.14);border-radius:16px;padding:10px 14px;border:0;color:#fff;text-align:left}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.stat.hot{background:var(--sun);color:var(--sunk)}
+main{max-width:1240px;margin:auto;padding:18px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+section.box{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line)}
+h2{font-size:22px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:14px;font-weight:500;color:var(--mute)}
+h3{font-size:14px;font-weight:700;color:var(--redd);margin:14px 0 4px}
+ul.l{list-style:none;margin:0;padding:0}
+ul.l li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.l li:last-child{border-bottom:0}
+.tx{flex:1}
+.tx .m{font-size:13px;color:var(--mute)}
+.late{color:var(--redd);font-weight:700}
+.chk{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--red);background:transparent;flex:none;display:grid;place-items:center;font-weight:800}
+.chk.done{background:var(--red);color:#fff}
+li.dn .tx>span:first-child{text-decoration:line-through;color:var(--mute)}
+.sm{border:1px solid var(--line);background:transparent;border-radius:10px;padding:4px 10px;min-height:34px;font-size:13px;color:var(--mute)}
+.sm:hover{color:var(--ink);border-color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--sun);color:var(--sunk);margin-left:4px;vertical-align:1px}
+.tag.r{background:var(--red);color:#fff}
+form.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+form.add input,form.add select{flex:1 1 120px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+form.add input[type=text]{flex:3 1 180px}
+.btn{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--red);color:#fff;font-weight:700}
+.btn.y{background:var(--sun);color:var(--sunk)}
+.empty{color:var(--mute);padding:8px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:500;min-height:60px}
+nav a svg{width:24px;height:24px}
+nav a.on{color:var(--red);font-weight:700}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;min-height:120px;font-size:13px}
+.day.today{border:2px solid var(--red)}
+.day b{display:block;font-size:13px}
+.ev{background:var(--sun);color:var(--sunk);border-radius:8px;padding:3px 6px;margin-top:4px;overflow-wrap:anywhere}
+@media(max-width:700px){.week{grid-template-columns:1fr}.day{min-height:0}}
+.meal{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.meal input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg);font-size:16px;width:100%}
+.meal.today span{color:var(--redd);font-weight:800}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--red)}
+.hero{background:var(--sun);color:var(--sunk);border-radius:20px;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.hero svg{width:110px;height:110px;flex:none}
+.hero h2{color:var(--sunk);font-size:26px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);max-width:min(520px,92vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px;margin:6px 0}
+.view{display:none}.view.on{display:block}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;z-index:9}
+@media(prefers-reduced-motion:no-preference){.chk{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <h1>Family Brain</h1><span class="date" id="today"></span><span class="sp"></span>
+  <div class="who" id="who" aria-label="Wer bin ich?"></div>
+  <button class="gear" id="setBtn" aria-label="Familie einstellen">⚙</button>
+ </div>
+ <div class="stats" id="stats"></div>
+</header>
+
+<main>
+ <div class="view" id="v-heute">
+  <div class="hero" id="hero"></div>
+  <div class="grid">
+   <section class="box"><h2>Heute fällig <small id="dueCount"></small></h2><ul class="l" id="dueList"></ul>
+    <p class="note">Wiederkehrende Aufgaben springen beim Abhaken automatisch auf den nächsten Termin. „+1 Tag“ und „Wochenende“ verschieben, ohne zu löschen.</p></section>
+   <section class="box"><h2>Heute im Kalender</h2><ul class="l" id="todayEv"></ul>
+    <h3>Schule heute</h3><ul class="l" id="todaySchool"></ul>
+    <h3>Was kochen wir heute?</h3><div id="todayMeal" class="empty"></div>
+    <h3>Putz-Mission heute</h3><ul class="l" id="todayChore"></ul></section>
+  </div>
+ </div>
+
+ <div class="view" id="v-kalender">
+  <section class="box">
+   <h2><button class="sm" id="wPrev" aria-label="Vorherige Woche">‹</button> <span id="wLbl"></span> <button class="sm" id="wNext" aria-label="Nächste Woche">›</button></h2>
+   <div class="note" id="calState"></div><div class="week" id="week"></div>
+   <form class="add" id="evForm"><input type="text" id="evT" placeholder="Termin, z. B. Elternabend" required><input type="date" id="evD" required><input type="time" id="evH"><select id="evP" aria-label="Wer?"></select><select id="evC" aria-label="In welchen Kalender?"></select><button class="btn" id="evBtn">Eintragen</button></form>
+  </section>
+ </div>
+
+ <div class="view" id="v-essen">
+  <div class="grid">
+   <section class="box"><h2>Wochenplan Essen</h2><div id="meals"></div><p class="note">Speichert, sobald du das Feld verlässt.</p></section>
+   <section class="box"><h2>Einkaufen mit Bring!</h2>
+    <p>Eure Einkaufsliste bleibt in <b>Bring!</b> – dort seht ihr sie alle auf dem Handy und im Laden.</p>
+    <a class="btn" href="https://web.getbring.com/" style="display:inline-grid;place-items:center;text-decoration:none">Bring! öffnen</a>
+    <h3>Zettel für Bring!</h3>
+    <form class="add" id="bringForm"><input type="text" id="bT" placeholder="Zutaten für den Wochenplan …"><button class="btn y" type="button" id="bCopy">Kopieren</button></form>
+    <p class="note">Hier sammeln, kopieren, in Bring! einfügen. Bring! selbst lässt sich von außen nicht verbinden, deshalb dieser kurze Umweg.</p></section>
+  </div>
+ </div>
+
+ <div class="view" id="v-zuhause">
+  <div class="grid">
+   <section class="box"><h2>Aufgaben</h2><ul class="l" id="tasks"></ul>
+    <form class="add" id="taskForm"><input type="text" id="tT" placeholder="Neue Aufgabe" required><input type="date" id="tD" aria-label="Fällig am"><select id="tR" aria-label="Wiederholen"><option value="">einmalig</option><option value="d">täglich</option><option value="w">wöchentlich</option><option value="m">monatlich</option><option value="y">jährlich</option></select><select id="tP" aria-label="Wer?"></select><button class="btn">Anlegen</button></form></section>
+   <section class="box"><h2>Putz-Mission <small>rotiert jede Woche</small></h2><ul class="l" id="chores"></ul>
+    <form class="add" id="choreForm"><input type="text" id="cT" placeholder="z. B. Bad putzen" required><select id="cW" aria-label="Wochentag"></select><button class="btn">Dazu</button></form></section>
+   <section class="box"><h2>Hausapotheke</h2><ul class="l" id="meds"></ul>
+    <form class="add" id="medForm"><input type="text" id="mT" placeholder="Medikament" required><input type="month" id="mD" aria-label="Haltbar bis"><button class="btn">Dazu</button></form>
+    <p class="note">Ab 30 Tagen vor Ablauf erscheint eine Erinnerung unter „Heute“. Fehlt das Datum, erinnert die App daran.</p></section>
+  </div>
+ </div>
+
+ <div class="view" id="v-privat">
+  <section class="box"><h2>Nur für mich <small id="privHint"></small></h2><ul class="l" id="priv"></ul>
+   <form class="add" id="privForm"><input type="text" id="pT" placeholder="Private Notiz oder Erinnerung" required><input type="date" id="pD" aria-label="Datum"><button class="btn">Merken</button></form>
+   <p class="note">Diese Einträge sieht nur die Person, die sie anlegt – auch die anderen Familienmitglieder nicht.</p></section>
+ </div>
+</main>
+
+<nav id="nav"></nav>
+
+<dialog id="dlg"><form method="dialog" id="famForm">
+ <h2>Unsere Familie</h2>
+ <p class="note">Namen mit Komma trennen. Sie werden für „Wer?“ und die Putz-Rotation genutzt.</p>
+ <input id="famIn" type="text" placeholder="Mama, Papa, Lena, Max">
+ <h2 style="margin-top:18px">Kalender</h2>
+ <p class="note">Wähle, welche Google-Kalender als <b>Termine</b> oder als <b>Stundenplan</b> erscheinen. Beim Stundenplan als Namen das Kind eintragen.</p>
+ <div id="calPick" class="note">Kalender werden geladen …</div>
+ <details class="note"><summary>Untis-Stundenplan der Kinder einbinden</summary>In WebUntis mit dem Zugang des Kindes anmelden → Profil → Freigaben → iCal-Link kopieren. In Google Kalender am Computer: „Weitere Kalender“ → + → „Per URL“ → Link einfügen. Danach erscheint er hier in der Liste. Google aktualisiert solche Abos nur alle paar Stunden; kurzfristige Vertretungen siehst du zuverlässig nur in Untis.</details>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="sm" value="cancel">Abbrechen</button><button class="btn" value="ok" id="famOk">Speichern</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const TODAY=ymd(new Date());
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const fmt=s=>{const d=parse(s);return WD[d.getDay()]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.'};
+const diff=s=>Math.round((parse(s)-parse(TODAY))/864e5);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+$('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+
+const KINDS=['tasks','events','meals','chores','meds','config'];
+const S={};KINDS.forEach(k=>S[k]=[]);S.priv=[];
+let db=null,me=null,mode='lokal';
+let iam=(()=>{try{return localStorage.getItem('fb_iam')||''}catch(e){return ''}})();
+
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const path=k=>k==='priv'?'data/users/'+me:k;
+const local=k=>{try{return JSON.parse(localStorage.getItem('fb_'+k)||'[]')}catch(e){return []}};
+const saveLocal=k=>{try{localStorage.setItem('fb_'+k,JSON.stringify(S[k]))}catch(e){}};
+
+async function put(k,o){
+ o={...o};const id=o.id||uid();delete o.id;
+ const i=S[k].findIndex(x=>x.id===id);const row={id,...o};
+ if(i<0)S[k].push(row);else S[k][i]=row;render();
+ if(db&&(k!=='priv'||me)){try{await db.doc(path(k)+'/'+id).set(o)}catch(e){toast('Konnte nicht speichern – fehlt dir die Schreibberechtigung?')}}else saveLocal(k);
+}
+async function del(k,id){
+ S[k]=S[k].filter(x=>x.id!==id);render();
+ if(db&&(k!=='priv'||me)){try{await db.doc(path(k)+'/'+id).delete()}catch(e){toast('Konnte nicht löschen')}}else saveLocal(k);
+}
+const get=(k,id)=>S[k].find(x=>x.id===id);
+
+const fam=()=>{const c=S.config.find(x=>x.id==='family');return c&&c.names&&c.names.length?c.names:['Alle']};
+
+function nextDue(due,r){
+ let d=parse(due||TODAY);const step=x=>r==='d'?addDays(x,1):r==='w'?addDays(x,7):r==='m'?new Date(x.getFullYear(),x.getMonth()+1,x.getDate()):new Date(x.getFullYear()+1,x.getMonth(),x.getDate());
+ d=step(d);while(ymd(d)<=TODAY)d=step(d);return ymd(d);
+}
+function weekend(){let d=parse(TODAY);while(d.getDay()!==6)d=addDays(d,1);return ymd(d)}
+const RL={d:'täglich',w:'wöchentlich',m:'monatlich',y:'jährlich'};
+
+function medState(m){
+ if(!m.exp)return{lbl:'Datum fehlt',cls:'',due:true};
+ const [y,mo]=m.exp.split('-').map(Number);const end=new Date(y,mo,0);const d=Math.round((end-parse(TODAY))/864e5);
+ if(d<0)return{lbl:'abgelaufen seit '+pad(mo)+'/'+y,cls:'r',due:true,late:true};
+ if(d<=30)return{lbl:'läuft '+pad(mo)+'/'+y+' ab',cls:'',due:true};
+ return{lbl:'bis '+pad(mo)+'/'+y,cls:'',due:false};
+}
+function choreWho(c){const n=fam();const w=Math.floor((parse(TODAY)-new Date(2026,0,5))/6048e5);return n[((w+(c.off||0))%n.length+n.length)%n.length]}
+
+function taskLi(t,showMove){
+ const d=t.due?diff(t.due):null;
+ const when=t.due?(d<0?`<span class="late">${-d===1?'seit gestern':'seit '+(-d)+' Tagen'} überfällig</span>`:d===0?'heute':fmt(t.due)):'ohne Datum';
+ return `<li data-k="tasks" data-id="${esc(t.id)}"><button class="chk" data-a="done" aria-label="Erledigt"></button><div class="tx"><span>${esc(t.title)}</span><div class="m">${when}${t.rep?' · '+RL[t.rep]:''}${t.who&&t.who!=='Alle'?' · '+esc(t.who):''}</div></div>${showMove?'<button class="sm" data-a="p1">+1 Tag</button><button class="sm" data-a="we">Wochenende</button>':'<button class="sm" data-a="x" aria-label="Löschen">✕</button>'}</li>`;
+}
+const mine=x=>!iam||!x.who||x.who==='Alle'||x.who===iam;
+
+function render(){
+ const names=fam();
+ $('who').innerHTML=names.map(n=>`<button class="chip${n===iam?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+ const opts=names.map(n=>`<option>${esc(n)}</option>`).join('');
+ ['evP','tP'].forEach(i=>{const v=$(i).value;$(i).innerHTML=(names[0]==='Alle'?'':'<option>Alle</option>')+opts;if(v)$(i).value=v});
+ if(!$('cW').options.length)$('cW').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${WD[i]}</option>`).join('');
+
+ const due=S.tasks.filter(t=>!t.done&&t.due&&t.due<=TODAY&&mine(t)).sort((a,b)=>a.due<b.due?-1:1);
+ const medDue=S.meds.filter(m=>medState(m).due);
+ const late=due.filter(t=>t.due<TODAY).length+S.meds.filter(m=>medState(m).late).length;
+ const evToday=evOn(TODAY);const school=schoolOn(TODAY);
+ const wk=[...Array(7)].reduce((n,_,i)=>n+evOn(ymd(addDays(parse(TODAY),i))).length,0);
+
+ $('stats').innerHTML=[
+  [due.length+medDue.length,'fällig heute','heute',late>0],
+  [late,'überfällig','heute',late>0],
+  [evToday.length,'Termine heute','kalender'],
+  [wk,'Termine in 7 Tagen','kalender']].map(([n,l,v,h])=>`<a class="stat${h?' hot':''}" href="#${v}" style="text-decoration:none"><b>${n}</b>${l}</a>`).join('');
+
+ const all=due.length+medDue.length;
+ $('hero').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#e8452c"/><path d="M38 64c-8-2-10-16 0-20 0-12 16-16 22-8 8-8 24-2 22 10 10 4 8 18-2 20 0 10-14 14-20 6-8 6-22 2-22-8z" fill="#fff"/><path d="M60 40v44M46 52c6 2 8 8 14 8M74 52c-6 2-8 8-14 8" stroke="#e8452c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+ <div><h2>${all?(late?(late===1?'1 Sache ist':late+' Sachen sind')+' überfällig – heute zuerst!':(all===1?'1 Sache steht':all+' Sachen stehen')+' heute an'):'Alles erledigt. Schönen Tag!'}</h2>
+ <div>${iam?'Ansicht für <b>'+esc(iam)+'</b>':'Oben einen Namen antippen, um nur deine Aufgaben zu sehen.'} · Speicher: ${mode}</div></div>`;
+ $('dueCount').textContent=all?all+' offen':'';
+ $('dueList').innerHTML=(due.map(t=>taskLi(t,true)).join('')+medDue.map(m=>{const s=medState(m);return `<li data-k="meds" data-id="${esc(m.id)}"><span class="tag r" aria-hidden="true">+</span><div class="tx"><span>${s.lbl==='Datum fehlt'?'Verfallsdatum nachtragen: ':'Aussortieren: '}${esc(m.name)}</span><div class="m">Hausapotheke · ${s.lbl}</div></div><a class="sm" href="#zuhause" style="text-decoration:none;display:grid;place-items:center">Öffnen</a></li>`}).join(''))||'<li class="empty">Nichts fällig.</li>';
+ $('todayEv').innerHTML=evToday.map(e=>`<li><div class="tx"><span>${esc(e.title)}</span><div class="m">${esc(e.time?e.time+(e.end?'–'+e.end:''):'ganztägig')}${e.who&&e.who!=='Alle'?' · '+esc(e.who):''} · ${esc(e.src||'App')}</div></div></li>`).join('')||'<li class="empty">Keine Termine heute.</li>';
+ $('todaySchool').innerHTML=school.map(x=>`<li><div class="tx"><span><b>${esc(x.label)}</b>: ${esc(x.from)}–${esc(x.to)}</span><div class="m">${x.n} Stunden · ${esc(x.first)}</div></div></li>`).join('')||`<li class="empty">${schoolCals().length?'Heute keine Schule.':'Noch kein Stundenplan verbunden (⚙ → Kalender).'}</li>`;
+ $('calState').textContent=gMsg;
+ const tm=S.meals.find(m=>m.id===TODAY);$('todayMeal').textContent=tm&&tm.dish?tm.dish:'Noch nichts geplant – im Tab Essen eintragen.';
+ const dow=parse(TODAY).getDay();
+ $('todayChore').innerHTML=S.chores.filter(c=>+c.wd===dow).map(c=>`<li><div class="tx"><span>${esc(c.title)}</span><div class="m">diese Woche: ${esc(choreWho(c))}</div></div></li>`).join('')||'<li class="empty">Heute keine Putz-Mission.</li>';
+
+ // Kalender
+ const ws=addDays(parse(TODAY),wOff*7-((parse(TODAY).getDay()+6)%7));
+ $('wLbl').textContent='Woche ab '+ws.getDate()+'.'+(ws.getMonth()+1)+'.';
+ $('week').innerHTML=[...Array(7)].map((_,i)=>{const d=ymd(addDays(ws,i));const ev=evOn(d);const sc=schoolOn(d);const tk=S.tasks.filter(t=>!t.done&&t.due===d);
+  return `<div class="day${d===TODAY?' today':''}"><b>${fmt(d)}</b>${sc.map(x=>`<div class="m">🏫 ${esc(x.label)} ${esc(x.from)}–${esc(x.to)}</div>`).join('')}${ev.map(e=>`<div class="ev">${esc(e.time||'')} ${esc(e.title)}${e.who&&e.who!=='Alle'?' · '+esc(e.who):''}${e.src?'':` <button class="sm" data-k="events" data-id="${esc(e.id)}" data-a="x" aria-label="Termin löschen" style="min-height:24px;padding:0 6px">✕</button>`}</div>`).join('')}${tk.map(t=>`<div class="m">☐ ${esc(t.title)}</div>`).join('')}</div>`}).join('');
+
+ // Essen
+ const ms=addDays(parse(TODAY),-((parse(TODAY).getDay()+6)%7));
+ const mealsEl=$('meals');
+ if(!mealsEl.contains(document.activeElement)){
+  mealsEl.innerHTML=[...Array(7)].map((_,i)=>{const d=ymd(addDays(ms,i));const m=S.meals.find(x=>x.id===d);return `<label class="meal${d===TODAY?' today':''}"><span>${fmt(d)}</span><input data-day="${d}" value="${esc(m?m.dish:'')}" placeholder="Gericht"></label>`}).join('');
+ }
+ const bt=$('bT');if(document.activeElement!==bt){const b=S.config.find(x=>x.id==='bring');bt.value=b?b.text||'':''}
+ const tc=termCals();$('evC').innerHTML=tc.map(c=>`<option value="${esc(c.id)}">${esc(c.label)} (Google)</option>`).join('')+'<option value="">nur in der App</option>';
+
+ // Zuhause
+ $('tasks').innerHTML=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>taskLi(t,false)).join('')||'<li class="empty">Keine offenen Aufgaben.</li>';
+ $('chores').innerHTML=S.chores.slice().sort((a,b)=>((+a.wd+6)%7)-((+b.wd+6)%7)).map(c=>`<li data-k="chores" data-id="${esc(c.id)}"><div class="tx"><span>${esc(c.title)}</span><div class="m">${WD[+c.wd]} · diese Woche: <b>${esc(choreWho(c))}</b></div></div><button class="sm" data-a="x" aria-label="Löschen">✕</button></li>`).join('')||'<li class="empty">Noch keine Putz-Missionen.</li>';
+ $('meds').innerHTML=S.meds.slice().sort((a,b)=>(a.exp||'0')<(b.exp||'0')?-1:1).map(m=>{const s=medState(m);return `<li data-k="meds" data-id="${esc(m.id)}"><div class="tx"><span>${esc(m.name)}</span><div class="m">${s.due?`<span class="${s.late?'late':''}">${s.lbl}</span>`:s.lbl}</div></div>${m.exp?'':`<input type="month" data-a="exp" aria-label="Haltbar bis" style="max-width:9.5em;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">`}<button class="sm" data-a="x" aria-label="Entsorgt / löschen">entsorgt</button></li>`}).join('')||'<li class="empty">Noch nichts eingetragen.</li>';
+
+ // Privat
+ $('privHint').textContent=db&&me?'':'(lokal auf diesem Gerät)';
+ $('priv').innerHTML=S.priv.slice().sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1).map(p=>`<li data-k="priv" data-id="${esc(p.id)}"><button class="chk" data-a="x" aria-label="Erledigt"></button><div class="tx"><span>${esc(p.title)}</span><div class="m">${p.date?(p.date<TODAY?'<span class="late">überfällig · '+fmt(p.date)+'</span>':fmt(p.date)):''}</div></div></li>`).join('')||'<li class="empty">Noch nichts gemerkt.</li>';
+}
+
+// Navigation
+const VIEWS=[['heute','Heute','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'],['kalender','Kalender','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5'],['essen','Essen','M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10'],['zuhause','Zuhause','M4 20V10l8-6 8 6v10zM9 20v-6h6v6'],['privat','Privat','M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3']];
+$('nav').innerHTML=VIEWS.map(([id,l,p])=>`<a href="#${id}" id="n-${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${p}"/></svg>${l}</a>`).join('');
+function route(){const h=(location.hash||'#heute').slice(1);const v=VIEWS.some(x=>x[0]===h)?h:'heute';VIEWS.forEach(([id])=>{$('v-'+id).classList.toggle('on',id===v);$('n-'+id).classList.toggle('on',id===v)})}
+addEventListener('hashchange',route);route();
+let wOff=0;
+
+// Aktionen in Listen
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
+ const li=b.closest('[data-k]');if(!li)return;const k=li.dataset.k,id=li.dataset.id,o=get(k,id);if(!o)return;
+ const a=b.dataset.a;
+ if(a==='x')del(k,id);
+ else if(a==='tog')put(k,{...o,done:!o.done});
+ else if(a==='done'){if(o.rep){put(k,{...o,due:nextDue(o.due,o.rep)});toast('Erledigt – nächstes Mal: '+fmt(nextDue(o.due,o.rep)))}else put(k,{...o,done:true})}
+ else if(a==='p1')put(k,{...o,due:ymd(addDays(parse(TODAY),1))});
+ else if(a==='we')put(k,{...o,due:weekend()});
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.a==='exp'&&t.value){const li=t.closest('[data-k]');const o=get('meds',li.dataset.id);if(o)put('meds',{...o,exp:t.value})}
+ if(t.dataset.day){put('meals',{id:t.dataset.day,dish:t.value.trim()})}
+});
+$('who').addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(!c)return;iam=iam===c.dataset.n?'':c.dataset.n;try{localStorage.setItem('fb_iam',iam)}catch(x){}render()});
+
+// Formulare
+const onForm=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();fn();e.target.reset();render()});
+onForm('taskForm',()=>put('tasks',{title:$('tT').value.trim(),due:$('tD').value||TODAY,rep:$('tR').value,who:$('tP').value,done:false}));
+onForm('choreForm',()=>put('chores',{title:$('cT').value.trim(),wd:+$('cW').value,off:S.chores.length}));
+onForm('medForm',()=>put('meds',{name:$('mT').value.trim(),exp:$('mD').value}));
+onForm('privForm',()=>put('priv',{title:$('pT').value.trim(),date:$('pD').value}));
+$('setBtn').onclick=()=>{$('famIn').value=fam().filter(n=>n!=='Alle').join(', ');$('dlg').showModal();pickCals()};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue==='ok'){const n=$('famIn').value.split(',').map(s=>s.trim()).filter(Boolean);put('config',{id:'family',names:n});saveCals()}});
+
+
+// ---------- Google Kalender ----------
+const GC='Google Calendar';
+let mcp=null,allCals=null,gMap={},gMsg='Google Kalender: noch nicht verbunden – Termine aus der App werden angezeigt.',unsub=[],wKey='';
+const tidy=c=>/^https?:/.test(c.summary||'')?'Abo: '+((c.summary.match(/https?:\/\/([^/.]+)/)||[])[1]||'Kalender'):c.summary||c.id;
+function cfgCals(){const c=S.config.find(x=>x.id==='cals');if(c&&Array.isArray(c.list))return c.list;
+ return (allCals||[]).filter(c=>c.summary==='Familie'||/^Familie Schi?Bu$/i.test(c.summary)).map(c=>({id:c.id,label:c.summary,kind:'t'}))}
+const termCals=()=>cfgCals().filter(c=>c.kind==='t');
+const schoolCals=()=>cfgCals().filter(c=>c.kind==='s');
+const hm=s=>s.slice(11,16);
+function gEvents(){const out=[];for(const c of cfgCals()){for(const e of gMap[c.id]||[]){if(e.status==='cancelled')continue;
+ if(e.start&&e.start.dateTime)out.push({cal:c,date:e.start.dateTime.slice(0,10),time:hm(e.start.dateTime),end:e.end&&e.end.dateTime?hm(e.end.dateTime):'',title:e.summary||'(ohne Titel)'});
+ else if(e.start&&e.start.date){let d=parse(e.start.date);const end=e.end&&e.end.date?e.end.date:ymd(addDays(d,1));while(ymd(d)<end){out.push({cal:c,date:ymd(d),time:'',end:'',title:e.summary||'(ohne Titel)'});d=addDays(d,1)}}}}return out}
+function evOn(d){const g=gEvents().filter(e=>e.date===d&&e.cal.kind==='t').map(e=>({...e,src:e.cal.label}));
+ return S.events.filter(e=>e.date===d).concat(g).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1)}
+function schoolOn(d){return schoolCals().map(c=>{const l=gEvents().filter(e=>e.cal.id===c.id&&e.date===d&&e.time).sort((a,b)=>a.time<b.time?-1:1);
+ return l.length?{label:c.label,from:l[0].time,to:l.map(x=>x.end||x.time).sort().pop(),n:l.length,first:l[0].title}:null}).filter(Boolean)}
+const gErr=e=>{const c=e&&e.code;return c==='server_not_connected'?'Google Kalender ist nicht verbunden – in claude.ai unter Einstellungen → Connectors verbinden.':c==='needs_reauth'?'Google Kalender neu verbinden: claude.ai → Einstellungen → Connectors.':c==='approval_required'||c==='not_in_manifest'?'Google Kalender braucht noch deine Freigabe für diese Seite.':c==='blocked_by_policy'?'Google Kalender ist für diese Seite nicht verfügbar.':'Google Kalender gerade nicht erreichbar'+(e&&e.message?': '+e.message:'')+'.'};
+function watchCals(){
+ if(!mcp)return;
+ const ws=addDays(parse(TODAY),wOff*7-((parse(TODAY).getDay()+6)%7));
+ const a=ymd(ws<parse(TODAY)?ws:parse(TODAY)),b=ymd(addDays(ws,7)>addDays(parse(TODAY),7)?addDays(ws,7):addDays(parse(TODAY),7));
+ const ids=cfgCals().map(c=>c.id).join('|');const key=a+b+ids;if(key===wKey)return;wKey=key;
+ unsub.forEach(f=>f());unsub=[];
+ if(!ids){gMsg=allCals?'Noch keine Google-Kalender ausgewählt (⚙).':gMsg;render();return}
+ for(const c of cfgCals()){
+  unsub.push(mcp.watchTool(GC,'list_events',{calendarId:c.id,startTime:a+'T00:00:00',endTime:b+'T00:00:00',orderBy:'startTime',pageSize:250},ev=>{
+   if(ev.type==='data'){const p=ev.result.payload;gMap[c.id]=p&&Array.isArray(p.events)?p.events:[];const t=ev.result.cache?new Date(ev.result.cache.storedAt):new Date();gMsg='Google Kalender · Stand '+pad(t.getHours())+':'+pad(t.getMinutes())+' · '+cfgCals().map(x=>x.label).join(', ')}
+   else{const code=ev.error&&ev.error.code;if(['needs_reauth','server_not_connected','blocked_by_policy','approval_required','not_in_manifest'].includes(code))gMap[c.id]=[];gMsg=gErr(ev.error)}
+   render()},{refetchInterval:600000}));
+ }
+}
+async function loadCals(){if(!mcp)return;try{const r=await mcp.callTool(GC,'list_calendars',{pageSize:250});const p=r.payload;allCals=p&&Array.isArray(p.calendars)?p.calendars:[];wKey='';watchCals()}catch(e){gMsg=gErr(e);allCals=null;render();return e}}
+async function pickCals(){
+ const box=$('calPick');
+ if(!mcp){box.textContent='Google Kalender ist in dieser Ansicht nicht verfügbar.';return}
+ if(!allCals){const e=await loadCals();if(!allCals){box.textContent=gErr(e);return}}
+ const cur=cfgCals();
+ box.innerHTML=allCals.map((c,i)=>{const m=cur.find(x=>x.id===c.id);return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)" data-cal="${i}"><span style="flex:1 1 140px">${esc(tidy(c))}</span><select data-f="k" style="min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg)"><option value="">aus</option><option value="t"${m&&m.kind==='t'?' selected':''}>Termine</option><option value="s"${m&&m.kind==='s'?' selected':''}>Stundenplan</option></select><input data-f="l" value="${esc(m?m.label:tidy(c))}" aria-label="Anzeigename" style="flex:1 1 120px;margin:0"></div>`}).join('');
+}
+function saveCals(){if(!allCals||!$('calPick').querySelector('[data-cal]'))return;
+ const list=[...$('calPick').querySelectorAll('[data-cal]')].map(r=>({id:allCals[+r.dataset.cal].id,kind:r.querySelector('[data-f=k]').value,label:r.querySelector('[data-f=l]').value.trim()||tidy(allCals[+r.dataset.cal])})).filter(x=>x.kind);
+ put('config',{id:'cals',list});wKey='';setTimeout(watchCals,0)}
+$('evForm').addEventListener('submit',async e=>{e.preventDefault();
+ const t=$('evT').value.trim(),d=$('evD').value,h=$('evH').value,who=$('evP').value,cal=$('evC').value;
+ if(!cal||!mcp){put('events',{title:t,date:d,time:h,who});e.target.reset();return}
+ const title=t+(who&&who!=='Alle'?' ('+who+')':'');
+ const end=h?(()=>{const[x,y]=h.split(':').map(Number);const m=x*60+y+60;return m>=1440?ymd(addDays(parse(d),1))+'T00:00:00':d+'T'+pad(Math.floor(m/60))+':'+pad(m%60)+':00'})():ymd(addDays(parse(d),1))+'T00:00:00';
+ $('evBtn').disabled=true;
+ try{await mcp.callTool(GC,'create_event',h?{calendarId:cal,summary:title,startTime:d+'T'+h+':00',endTime:end}:{calendarId:cal,summary:title,allDay:true,startTime:d+'T00:00:00',endTime:end});
+  toast('Im Google Kalender eingetragen');e.target.reset();mcp.invalidate(GC,'list_events').catch(()=>{})}
+ catch(x){toast(x&&x.code==='tool_error'?'Google hat den Termin abgelehnt: '+(x.message||''):'Unklar, ob der Termin angekommen ist – bitte im Kalender nachsehen. '+gErr(x))}
+ finally{$('evBtn').disabled=false}});
+$('bT').addEventListener('change',()=>put('config',{id:'bring',text:$('bT').value}));
+$('bCopy').onclick=async()=>{const v=$('bT').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).join('\n');if(!v){toast('Der Zettel ist leer');return}
+ try{await navigator.clipboard.writeText(v);toast('Kopiert – jetzt in Bring! einfügen')}catch(e){$('bT').select();toast('Kopieren ging nicht – Text ist markiert')}};
+$('wPrev').onclick=()=>{wOff--;watchCals();render()};$('wNext').onclick=()=>{wOff++;watchCals();render()};
+
+// Daten laden: erst lokal, dann gemeinsam
+KINDS.forEach(k=>S[k]=local(k));S.priv=local('priv');render();
+(async()=>{
+ const c=window.claude;if(!c||!c.use)return;
+ (async()=>{const m=await c.use('mcp');if(m){mcp=m;gMsg='Google Kalender wird geladen …';render();loadCals()}})();
+ const d=await c.use('db');if(!d)return;
+ db=d;mode='gemeinsam für die Familie';
+ const u=await c.use('user');try{me=u?await u.id():null}catch(e){me=null}
+ const timer=setTimeout(()=>toast('Familiendaten laden noch …'),10000);
+ KINDS.forEach(k=>{S[k]=[];db.collection(k).onSnapshot(s=>{clearTimeout(timer);S[k]=s.docs.map(x=>({id:x.id,...x.data()}));if(k==='config')watchCals();render()},()=>{clearTimeout(timer);toast('Konnte '+k+' nicht laden')})});
+ if(me){S.priv=[];db.collection('data/users/'+me).onSnapshot(s=>{S.priv=s.docs.map(x=>({id:x.id,...x.data()}));render()})}
+ render();
+})();
+}
+</script>
+</body>
+</html>
