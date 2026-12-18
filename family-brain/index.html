@@ -289,12 +289,13 @@ details.ck ul{margin:4px 0;padding-left:20px}
  <p class="note">Öffnet den Kurzbefehl „Family Brain“ auf diesem iPhone/iPad und legt die Aufgabe mit Fälligkeit in der Erinnerungen-App an.</p>
  <a class="btn y" id="sRem" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-grid;place-items:center">In Erinnerungen übernehmen</a>
  <details class="note" style="margin-top:10px"><summary>Kurzbefehl einmalig einrichten (2 Minuten)</summary><ol style="padding-left:1.2em;margin:6px 0">
-  <li>App <b>Kurzbefehle</b> öffnen → <b>+</b> → Name: <b>Family Brain</b>.</li>
-  <li>Unten bei „Details“ <b>Im Share-Sheet anzeigen</b> nicht nötig; stattdessen Aktion <b>Text teilen</b> hinzufügen: „Kurzbefehl-Eingabe“ bei <b>Neue Zeilen</b> teilen.</li>
-  <li>Aktion <b>Objekt aus Liste abrufen</b> → <b>Erstes Objekt</b> (das ist der Titel).</li>
-  <li>Noch einmal <b>Objekt aus Liste abrufen</b> → <b>Letztes Objekt</b> von „Geteilter Text“, danach <b>Daten aus Eingabe abrufen</b> (das ist die Fälligkeit).</li>
-  <li>Aktion <b>Neue Erinnerung hinzufügen</b>: Titel = erstes Objekt, „Erinnern“ an <b>Tag/Uhrzeit</b> = Datum, Liste nach Wunsch.</li>
- </ol>Der Kurzbefehl muss genau „Family Brain“ heißen. Wiederholungen bitte in der Erinnerungen-App selbst einstellen. Erledigst du die Aufgabe hier, bleibt die Erinnerung bestehen: dort abhaken.</details>
+  <li>App <b>Kurzbefehle</b> → <b>+</b> → oben als Namen <b>Family Brain</b> eintragen.</li>
+  <li>Aktion <b>Text teilen</b> hinzufügen. Auf das blaue Eingabefeld tippen → <b>Kurzbefehl-Eingabe</b>. Trennen bei <b>Neue Zeilen</b>. Fragt iOS oben nach der Eingabeart: <b>Text</b>.</li>
+  <li>Aktion <b>Objekt aus Liste abrufen</b> → <b>Erstes Objekt</b>.</li>
+  <li>Noch einmal <b>Objekt aus Liste abrufen</b>. Die Liste auf <b>Geteilter Text</b> stellen (Feld antippen → Variable auswählen), dann <b>Letztes Objekt</b>.</li>
+  <li>Aktion <b>Neue Erinnerung hinzufügen</b>: in den Titel die Variable <b>Objekt aus Liste</b> (das obere) setzen. Unter „Mehr anzeigen“ <b>Erinnern</b> → Tag/Uhrzeit und dort die Variable des unteren <b>Objekt aus Liste</b> einsetzen. Liste nach Wunsch.</li>
+  <li>Fertig. Beim ersten Tipp in der App fragt iOS einmal, ob der Kurzbefehl auf Erinnerungen zugreifen darf → <b>Erlauben</b>.</li>
+ </ol>Der Name muss genau „Family Brain“ lauten. Wiederholungen bitte in der Erinnerungen-App einstellen. Erledigst du die Aufgabe hier, bleibt die Erinnerung bestehen: dort abhaken.</details>
  <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn">Fertig</button></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
