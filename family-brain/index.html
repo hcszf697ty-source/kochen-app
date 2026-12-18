@@ -99,9 +99,9 @@ dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 #stF .sm.tag{min-height:40px}
 .seg button.on.fehlt{background:var(--hots);border-color:transparent;color:var(--hot);font-weight:700}
 #medBox{grid-column:1/-1}
-.pl li{align-items:flex-start}.pl .pday{flex:0 0 5.5em;font-weight:700;padding-top:2px;border:0;min-height:0}
+.pl li{align-items:flex-start}.pl .pday{flex:0 0 7.5em;font-weight:700;padding-top:2px;border:0;min-height:0}
 .pl .dish{font-weight:700}.pl .why{font-size:13px;color:var(--mute)}
-.pl .acts{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;padding-left:5.5em}
+.pl .acts{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;padding-left:7.5em}
 .pl .acts .fld{min-height:40px;padding:4px 8px;flex:1 1 12em;max-width:22em}
 .pl li.lock .dish::after{content:" ✓";color:light-dark(#2e6b4b,#a8e0c2)}
 @media (max-width:600px){.pl .acts{padding-left:0}}
@@ -495,6 +495,13 @@ const plCfg=()=>cfg('plan');
 const plPrefs=()=>{const c=plCfg();return{dev:c.dev||['TM','HF','HO'],meat:c.meat??'3',own:c.own!==false,books:c.books!==false,nope:c.nope||[],fav:c.fav||[]}};
 function savePlan(o){put('config',{...plCfg(),id:'plan',...o})}
 function devOf(r){const t=((r.time||'')+' '+(r.name||'')).toLowerCase();return /thermomix/.test(t)?'TM':/heißluft/.test(t)?'HF':'HO'}
+// Feiertage Schleswig-Holstein, dazu Heiligabend und Silvester
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const holC={};
+function holi(d){const y=+d.slice(0,4);if(!holC[y]){const E=easter(y),o=(n,l)=>[ymd(addDays(E,n)),l];
+ holC[y]=Object.fromEntries([[y+'-01-01','Neujahr'],o(-2,'Karfreitag'),o(0,'Ostersonntag'),o(1,'Ostermontag'),[y+'-05-01','Tag der Arbeit'],o(39,'Christi Himmelfahrt'),o(49,'Pfingstsonntag'),o(50,'Pfingstmontag'),
+  [y+'-10-03','Tag der Deutschen Einheit'],[y+'-10-31','Reformationstag'],[y+'-12-24','Heiligabend'],[y+'-12-25','1. Weihnachtstag'],[y+'-12-26','2. Weihnachtstag'],[y+'-12-31','Silvester']])}
+ return holC[y][d]||''}
 let plPoolC=null,plPoolK='';
 function plPool(){const k=S.recipes.length+'|'+S.books.length;if(plPoolC&&plPoolK===k)return plPoolC;plPoolK=k;
  const own=S.recipes.map(r=>{const tm=String(r.time||'');return{dish:r.name,name:r.name,src:'own',r,dev:devOf(r),veg:!MEAT.test(r.name),
@@ -507,12 +514,12 @@ function plScore(c,d,ctx){const P=plPrefs();let s=Math.random()+(c.src==='own'?.
  let soon=[],have=0;for(const st of plHits(c)){if(ctx.su&&ctx.su.has(st.id))continue;const e=stState(st).exp;if(e&&(e.soon||e.late)&&st.exp>=d)soon.push(st.name);else have++}
  if(soon.length){s+=1.2*soon.length;why.push('verbraucht '+soon.join(', '))}else if(have){s+=.2*have;why.push(have===1?'1 Zutat schon da':have+' Zutaten schon da')}
  const wd=parse(d).getDay(),busy=plBusy(d);
- if(busy){if(c.slow)s-=1.5;if(c.dev==='HF')s+=.4;why.push('schnell, weil '+busy.time+' '+busy.title)}else if(wd>=1&&wd<=5&&c.slow)s-=.5;
+ const hd=holi(d);if(busy){if(c.slow)s-=1.5;if(c.dev==='HF')s+=.4;why.push('schnell, weil '+busy.time+' '+busy.title)}else if(hd){if(c.slow||c.we)s+=.8;if(c.we&&hd==='Silvester')s+=1.5;if((c.slow||c.we)&&!c.reste)why.push('passt zu '+hd)}else if(wd>=1&&wd<=5&&c.slow)s-=.5;
  if(ctx.prevDev===c.dev)s-=.3;const pr=(c.name.match(PROT)||[''])[0].toLowerCase();if(pr&&ctx.prots.includes(pr))s-=.7;
  return{s,why,pr}}
 function plChoose(d,ctx,excl){const P=plPrefs(),mo=parse(d).getMonth()+1,wd=parse(d).getDay();
  const cand=plPool().filter(c=>(c.src==='own'?P.own:P.books)&&P.dev.includes(c.dev)&&!P.nope.includes(c.dish)&&!ctx.used.has(c.dish)&&!excl.includes(c.dish)&&!ctx.recent.has(norm(c.dish))
-  &&!c.reste&&!(c.grill&&(mo<4||mo>9))&&!(c.we&&wd!==5&&wd!==6)&&!(c.soup&&ctx.soups>=1)&&(c.veg||(P.meat!=='0'&&(P.meat==='x'||ctx.meat<+P.meat))));
+  &&!c.reste&&!(c.grill&&(mo<4||mo>9))&&!(c.we&&wd!==5&&wd!==6&&!holi(d))&&!(c.soup&&ctx.soups>=1)&&(c.veg||(P.meat!=='0'&&(P.meat==='x'||ctx.meat<+P.meat))));
  let best=null;for(const c of cand){const r=plScore(c,d,ctx);if(!best||r.s>best.r.s)best={c,r}}
  return best}
 function plCtx(days,skip){const wk=days[0];const recent=new Set(S.meals.filter(m=>m.dish&&m.id>=ymd(addDays(parse(wk),-21))&&m.id<wk).map(m=>norm(m.dish)));
@@ -551,7 +558,7 @@ function renderPlan(){
  if(!dr){$('plBody').innerHTML=`<p class="m">Die App schlägt für jeden Tag ein Gericht vor: aus euren eigenen Rezepten und den LowCarbBenni-Büchern, abwechselnd mit Thermomix, Heißluftfritteuse und Herd/Ofen. Was bald weg muss, kommt zuerst dran. An Tagen mit Abendterminen gibt es etwas Schnelles.</p><button class="btn" data-pl="go" style="width:100%">Woche vorschlagen</button>`}
  else{const el=$('plBody');if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   el.innerHTML=`<ul class="l pl">${days.map(d=>{const x=dr[d]||{};const dt=parse(d);
-   return `<li data-pd="${d}" class="${x.lock?'lock':''}"><div class="pday">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.</div><div class="tx"><div class="dish">${x.dish?esc(x.dish):'<span class="m">frei · Reste oder auswärts</span>'}</div>${x.dish?`<div class="why">${esc(plWhy(x.dish,d))}</div>`:''}</div>
+   return `<li data-pd="${d}" class="${x.lock?'lock':''}"><div class="pday">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.${holi(d)?`<div class="tag" style="font-weight:600;margin-top:4px">${esc(holi(d))}</div>`:''}</div><div class="tx"><div class="dish">${x.dish?esc(x.dish):'<span class="m">frei · Reste oder auswärts</span>'}</div>${x.dish?`<div class="why">${esc(plWhy(x.dish,d))}</div>`:''}</div>
    <div class="acts"><button class="sm" data-pl="swap">Anderer</button><button class="sm${x.lock?' tag':''}" data-pl="lock">${x.lock?'Fest':'Behalten'}</button>${x.dish&&plPool().some(p=>p.dish===x.dish)?`<button class="sm" data-pl="nope" title="Nicht mehr vorschlagen">Mögen wir nicht</button>`:''}<button class="sm" data-pl="free">Frei</button><input class="fld" data-plin list="recList" placeholder="Selbst wählen …" aria-label="Gericht selbst wählen"></div></li>`}).join('')}</ul>
    <div class="pills" style="margin-top:10px"><button class="btn" data-pl="take">In den Wochenplan</button><button class="btn y" data-pl="shop">Einkaufszettel ergänzen</button><button class="sm" data-pl="all">Alles neu vorschlagen</button></div>
    ${plShop.books&&plShop.books.length?`<div class="hint y">Zutaten aus dem Buch ergänzen: ${esc(plShop.books.join(' · '))}</div>`:''}
