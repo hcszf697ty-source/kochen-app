@@ -8,33 +8,33 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Brain">
-<meta name="theme-color" content="#2f55d4">
+<meta name="theme-color" content="#dce6f7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6fb,#0f1420);--card:light-dark(#ffffff,#182033);--ink:light-dark(#172033,#e8edf7);--mute:light-dark(#5b6578,#a3adc2);
---red:light-dark(#2f55d4,#5b7cf0);--redd:light-dark(#2445b8,#a9bcff);--sun:light-dark(#dfe8ff,#25335a);--sunk:light-dark(#13254d,#e3ebff);--line:light-dark(#e3e8f2,#2a3550);--ok:light-dark(#1f7a4d,#6fd39f);--oks:light-dark(#dff3e8,#1d3a2b);
---hot:light-dark(#d9482b,#ff8a6e);--hots:light-dark(#ffe6df,#4a2219);--hd:light-dark(#2f55d4,#1b2950)}
+--bg:light-dark(#f8f7fc,#14161f);--card:light-dark(#ffffff,#1d2130);--ink:light-dark(#2a3042,#e8eaf2);--mute:light-dark(#6a7083,#a6abbd);
+--red:light-dark(#7c97d1,#8fa8de);--redd:light-dark(#3f5c9e,#bccbf0);--sun:light-dark(#eae6f8,#2c2a40);--sunk:light-dark(#3d3566,#e2dcf7);--line:light-dark(#e8e6f0,#2d3142);--ok:light-dark(#bfe3cf,#3d6b54);--oks:light-dark(#dff3e8,#1d3a2b);
+--hot:light-dark(#c4553f,#f5a491);--hots:light-dark(#fde8e2,#43282a);--hd:light-dark(#dce6f7,#232a40);--hk:light-dark(#2a3550,#e3e8f5);--bt:light-dark(#cddbf5,#33416a);--btk:light-dark(#22386a,#e6ecfb)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-header{background:var(--hd);color:#fff;padding-top:env(safe-area-inset-top)}
+header{background:var(--hd);color:var(--hk);padding-top:env(safe-area-inset-top)}
 .top{max-width:1240px;margin:auto;padding:16px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
 h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;letter-spacing:-.5px}
 .date{opacity:.9;font-weight:500}
 .sp{flex:1}
 .who{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.chip{border:0;border-radius:999px;padding:6px 14px;min-height:44px;background:rgba(255,255,255,.18);color:#fff;font-weight:500}
-.chip.on{background:#fff;color:#2445b8;font-weight:700}
-.gear{background:transparent;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:12px;width:44px;height:44px;font-size:20px}
+.chip{border:0;border-radius:999px;padding:6px 14px;min-height:44px;background:rgba(255,255,255,.55);color:var(--hk);font-weight:500}
+.chip.on{background:var(--hk);color:var(--hd);font-weight:700}
+.gear{background:transparent;border:2px solid var(--hk);color:var(--hk);border-radius:12px;width:44px;height:44px;font-size:20px}
 .stats{max-width:1240px;margin:auto;padding:14px 16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat{background:rgba(0,0,0,.14);border-radius:16px;padding:10px 14px;color:#fff;text-decoration:none}
+.stat{background:rgba(255,255,255,.5);border-radius:16px;padding:10px 14px;color:var(--hk);text-decoration:none}
 .stat b{display:block;font-size:30px;font-weight:800;line-height:1.1}
-.stat.hot{background:#fff;color:#d9482b}
+.stat.hot{background:var(--hots);color:var(--hot)}
 main{max-width:1240px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
 section.box{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line);margin-bottom:16px}
@@ -52,20 +52,20 @@ ul.l li:last-child{border-bottom:0}
 .sm{border:1px solid var(--line);background:transparent;border-radius:10px;padding:4px 10px;min-height:40px;font-size:14px;color:var(--mute)}
 .sm:hover{color:var(--ink);border-color:var(--mute)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sun);color:var(--sunk)}
-.tag.r{background:var(--hots);color:var(--hot)}.tag.g{background:var(--oks);color:var(--ok)}
+.tag.r{background:var(--hots);color:var(--hot)}.tag.g{background:var(--oks);color:light-dark(#2e6b4b,#a8e0c2)}
 form.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 form.add input,form.add select,form.add textarea,.fld{flex:1 1 120px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
 form.add input[type=text]{flex:3 1 180px}
 form.add textarea{flex:1 1 100%;min-height:80px}
-.btn{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--red);color:#fff;font-weight:700}
-.btn.y{background:var(--sun);color:var(--sunk)}.btn.o{background:var(--ok);color:#fff}
+.btn{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--bt);color:var(--btk);font-weight:700}
+.btn.y{background:var(--sun);color:var(--sunk)}.btn.o{background:var(--ok);color:light-dark(#1d4a33,#e6f5ec)}
 .btn.gh{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:500}
 .btn:disabled{opacity:.45;cursor:default}
 .empty{color:var(--mute);padding:8px 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:5;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:500;min-height:62px}
 nav a svg{width:24px;height:24px}
-nav a.on{color:var(--red);font-weight:700}
+nav a.on{color:var(--redd);font-weight:700}
 nav a b{display:none}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .day{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;min-height:120px;font-size:13px}
@@ -87,7 +87,7 @@ dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 .days{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
 .dbtn{flex:1 0 58px;min-height:62px;border:2px solid var(--line);background:var(--card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
 .dbtn b{font-size:16px}
-.dbtn.on{background:var(--red);border-color:var(--red);color:#fff}
+.dbtn.on{background:var(--bt);border-color:var(--red);color:var(--btk)}
 .dbtn:disabled{opacity:.4}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
 .bc{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -524,7 +524,7 @@ function render(){
   .map(([n,l,v,h])=>`<a class="stat${h?' hot':''}" href="#${v}"><b>${n}</b>${l}</a>`).join('');
  const sach=(n,a,b)=>n===1?'1 Sache '+a:n+' Sachen '+b;
  if(!iam){$('hero').innerHTML=`<div><h2>Wer bist du?</h2><div class="who" style="margin-top:8px">${names.filter(n=>n!=='Alle').map(n=>`<button class="btn" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="m" style="margin-top:8px">Danach siehst du nur deine eigenen Aufgaben.</div></div>`}else
- $('hero').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#2f55d4"/><path d="M38 64c-8-2-10-16 0-20 0-12 16-16 22-8 8-8 24-2 22 10 10 4 8 18-2 20 0 10-14 14-20 6-8 6-22 2-22-8z" fill="#fff"/><path d="M60 40v44M46 52c6 2 8 8 14 8M74 52c-6 2-8 8-14 8" stroke="#2f55d4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+ $('hero').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#cddbf5"/><path d="M38 64c-8-2-10-16 0-20 0-12 16-16 22-8 8-8 24-2 22 10 10 4 8 18-2 20 0 10-14 14-20 6-8 6-22 2-22-8z" fill="#22386a"/><path d="M60 40v44M46 52c6 2 8 8 14 8M74 52c-6 2-8 8-14 8" stroke="#cddbf5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
  <div><h2>${iam?'Hallo '+esc(iam)+'! ':''}${all?(late?sach(late,'ist','sind')+' überfällig. Heute zuerst!':sach(all,'steht','stehen')+' heute an.'):'Alles erledigt. Schönen Tag!'}</h2>
  <div>Du siehst nur deine Aufgaben. Gemeinsame Aufgaben („Alle“) sehen alle.${shared?' Dieses iPad wechselt nach 3 Minuten ohne Bedienung zurück zur Namenswahl.':''}</div></div>`;
  $('dueCount').textContent=all?all+' offen':'';
