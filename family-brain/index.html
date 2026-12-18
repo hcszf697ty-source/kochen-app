@@ -291,8 +291,6 @@ const BT=[
  {k:'wa-auf',n:'Wäsche aufhängen',u:'pro Ladung, geht mehrfach',rep:true,e:1.5,m:8,c:['Wäsche aus der Maschine geholt und ausgeschüttelt','Auf Ständer oder Leine gehängt','Maschine leer, Tür offen','Wäschekorb zurückgestellt']},
  {k:'wa-ab',n:'Wäsche abnehmen und zusammenlegen',u:'pro Ladung, geht mehrfach',rep:true,e:2,m:10,c:['Trockene Wäsche abgenommen','Ordentlich zusammengelegt','In die richtigen Zimmer gebracht']},
  {k:'fenster',n:'Fenster mit Roboter',u:'pro Etage',e:3,m:15,c:['Roboter gestartet und beaufsichtigt','Ränder und Ecken nachgewischt','Roboter wieder an seinen Platz gestellt']},
- {k:'staub-u',n:'Staubwischen unten',u:'komplette Etage',e:2.5,m:12,c:['Fensterbänke','Regale und Ablagen','Tische und Anrichten','Lappen ausgespült']},
- {k:'staub-o',n:'Staubwischen oben',u:'komplette Etage',e:2.5,m:12,c:['Fensterbänke','Regale und Ablagen','Tische und Anrichten','Lappen ausgespült']},
  {k:'treppe',n:'Treppe',u:'saugen und wischen',e:2,m:10,c:['Stufen und Kanten gesaugt','Feucht gewischt','Geländer abgewischt']},
  {k:'aufraeumen',n:'Aufräumrunde im Haus',u:'ca. 15 Minuten',e:1.5,m:8,c:['Herumliegendes in die richtigen Zimmer gebracht','Flächen in Flur und Wohnbereich frei','Schuhe und Jacken an ihrem Platz']},
  {k:'backen',n:'Backen',u:'inklusive Küche aufräumen',e:4,m:20,c:['Vorher abgesprochen','Gebacken','Küche aufgeräumt, Spüler eingeräumt']},
@@ -304,6 +302,7 @@ const DUT=[
  {k:'spueler',n:'Spüler prüfen und ausräumen',per:'day',multi:true,who:'*each',u:'täglich nachschauen, geht mehrfach am Tag',c:['Nachgeschaut, ob der Spüler fertig ist','Falls ja: Geschirr und Besteck weggeräumt','Spüler danach leer']},
  {k:'baeder',n:'Bäder putzen',per:'week',who:'*bad',u:'im Wochenwechsel, einmal pro Woche',c:['Waschbecken und Armaturen sauber','Toilette gereinigt','Dusche oder Wanne sauber','Spiegel geputzt','Boden gesaugt, Mülleimer geleert']},
  {k:'schmutz',n:'Schmutzwäsche ins Schlafzimmer bringen',per:'week',who:'*each',u:'spätestens Samstag früh',c:['Schmutzwäsche aus Zimmer und Bad geholt','Taschen kontrolliert','Alles im Schlafzimmer abgelegt']},
+ {k:'staub',n:'Staub wischen',per:'week',who:'*each',u:'einmal pro Woche, sonntags',c:['Fensterbänke','Regale und Ablagen','Tische und Anrichten','Lappen ausgespült']},
  {k:'zimmer',n:'Eigenes Zimmer aufräumen',per:'week',who:'*each',u:'einmal pro Woche',c:['Boden frei','Bett gemacht','Wäsche im Korb, Geschirr in der Küche','Schreibtisch aufgeräumt']},
  {k:'muell-woche',n:'Müll für die Abholung rausbringen',per:'week',who:'shared',u:'spätestens Mittwoch, Abholung ist donnerstags',c:['Mülleimer im Haus geleert','Müll draußen für die Abholung bereitgestellt','Neue Beutel eingesetzt']},
  {k:'muell-voll',n:'Volle Mülleimer im Haus leeren',per:'day',who:'shared',need:true,u:'unter der Woche, sobald sie voll sind',c:['Voller Eimer geleert','Neuer Beutel eingesetzt','Müll nach draußen gebracht']}
@@ -385,7 +384,7 @@ function renderBonus(){
  const done=S.claims.filter(c=>c.st==='abgenommen').slice().sort((a,b)=>(b.d||'')<(a.d||'')?-1:1);
  h+=`<section class="box" style="margin-top:16px"><h2>Schon abgenommen</h2><ul class="l">${done.map(c=>{const t=bt(c.t);return `<li><div class="tx"><span>${esc(t?t.n:c.t)}</span><div class="m">${esc(c.who)}${c.d?' · '+fmt(c.d):''} · ${valTxt(c)}${c.paid?' · ausgezahlt':''}</div></div><span class="tag g">abgenommen</span></li>`}).join('')||'<li class="empty">Noch nichts in dieser Woche.</li>'}</ul></section>`;
  h+=`<section class="box"><h2>So läuft es</h2><ul>
- <li>Pflicht bleibt Pflicht und wird nicht bezahlt: Spüler prüfen und ausräumen (täglich, bei mehreren Malen jedes Mal abhaken), Müll rausbringen, Bäder putzen im Wochenwechsel, eigenes Zimmer aufräumen, Schmutzwäsche spätestens Samstag früh ins Schlafzimmer. Auch Pflicht wird abgenommen.</li>
+ <li>Pflicht bleibt Pflicht und wird nicht bezahlt: Spüler prüfen und ausräumen (täglich, bei mehreren Malen jedes Mal abhaken), Müll rausbringen, Bäder putzen im Wochenwechsel, Staub wischen, eigenes Zimmer aufräumen, Schmutzwäsche spätestens Samstag früh ins Schlafzimmer. Auch Pflicht wird abgenommen.</li>
  <li>Abhaken geht für heute und vergangene Tage dieser Woche, nicht im Voraus.</li>
  <li>Wäsche aufhängen und abnehmen zählen pro Ladung, jede Ladung wird einzeln abgenommen.</li>
  <li>Geld oder Computerzeit, je nach Kind: 1 € entspricht 5 Minuten. Es wird nichts umgerechnet.</li>
