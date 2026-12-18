@@ -286,16 +286,8 @@ details.ck ul{margin:4px 0;padding-left:20px}
 <dialog id="sdlg"><h2 id="sTitle">Erinnern</h2><p class="m" id="sSub"></p>
  <div id="sG"></div>
  <h3 style="margin:16px 0 6px">iPhone-Erinnerungen</h3>
- <p class="note">Öffnet den Kurzbefehl „Family Brain“ auf diesem iPhone/iPad und legt die Aufgabe mit Fälligkeit in der Erinnerungen-App an.</p>
- <a class="btn y" id="sRem" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-grid;place-items:center">In Erinnerungen übernehmen</a>
- <details class="note" style="margin-top:10px"><summary>Kurzbefehl einmalig einrichten (2 Minuten)</summary><ol style="padding-left:1.2em;margin:6px 0">
-  <li>App <b>Kurzbefehle</b> → <b>+</b> → oben als Namen <b>Family Brain</b> eintragen.</li>
-  <li>Aktion <b>Text aufteilen</b> hinzufügen. Auf das blaue Eingabefeld tippen → <b>Kurzbefehl-Eingabe</b>. Trennen bei <b>Neue Zeilen</b>. Fragt iOS oben nach der Eingabeart: <b>Text</b>.</li>
-  <li>Aktion <b>Objekt aus Liste abrufen</b> → <b>Erstes Objekt</b>.</li>
-  <li>Noch einmal <b>Objekt aus Liste abrufen</b>. Die Liste auf <b>Geteilter Text</b> stellen (Feld antippen → Variable auswählen), dann <b>Letztes Objekt</b>.</li>
-  <li>Aktion <b>Neue Erinnerung hinzufügen</b>: in den Titel die Variable <b>Objekt aus Liste</b> (das obere) setzen. Unter „Mehr anzeigen“ <b>Erinnern</b> → Tag/Uhrzeit und dort die Variable des unteren <b>Objekt aus Liste</b> einsetzen. Liste nach Wunsch.</li>
-  <li>Fertig. Beim ersten Tipp in der App fragt iOS einmal, ob der Kurzbefehl auf Erinnerungen zugreifen darf → <b>Erlauben</b>.</li>
- </ol>Der Name muss genau „Family Brain“ lauten. Wiederholungen bitte in der Erinnerungen-App einstellen. Erledigst du die Aufgabe hier, bleibt die Erinnerung bestehen: dort abhaken.</details>
+ <p class="note">Öffnet das Teilen-Menü. Dort <b>Erinnerungen</b> antippen und bei Bedarf das Datum setzen. Nichts einzurichten.</p>
+ <button class="btn y" type="button" id="sRem">An Erinnerungen teilen</button>
  <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn">Fertig</button></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -887,14 +879,14 @@ async function gcalMove(t){if(!mcp||!t.gcal||!t.gcal.id||t.rep)return;
  try{await mcp.callTool(GC,'update_event',{calendarId:t.gcal.cal,eventId:t.gcal.id,...tSpan(t)});mcp.invalidate(GC,'list_events').catch(()=>{})}catch(x){toast('Im Kalender nicht verschoben. '+gErr(x))}}
 async function gcalDrop(t){if(!mcp||!t.gcal||!t.gcal.id)return;
  try{await mcp.callTool(GC,'delete_event',{calendarId:t.gcal.cal,eventId:t.gcal.id});mcp.invalidate(GC,'list_events').catch(()=>{})}catch(x){toast('Im Kalender nicht entfernt. '+gErr(x))}}
-function remUrl(t){const d=t.due||TODAY;const txt=t.title+(t.who&&t.who!=='Alle'?' ('+t.who+')':'')+'\n'+d+' '+(t.time||'08:00');
- return 'shortcuts://run-shortcut?name='+encodeURIComponent('Family Brain')+'&input=text&text='+encodeURIComponent(txt)}
-function syncOpts(){const c=termCals();return '<option value="">nur in der App</option>'+c.map(x=>`<option value="g:${esc(x.id)}">+ Google: ${esc(x.label)}</option>`).join('')+'<option value="r">+ iPhone-Erinnerungen</option>'}
+function syncOpts(){const c=termCals();return '<option value="">nur in der App</option>'+c.map(x=>`<option value="g:${esc(x.id)}">+ Google: ${esc(x.label)}</option>`).join('')}
 let syncT=null;
 function openSync(t){syncT=t.id;$('sTitle').textContent=t.title;$('sSub').textContent='Fällig '+(t.due?fmt(t.due):'heute')+(t.time?' um '+t.time:'')+(repTxt(t)?' · '+repTxt(t):'');
  $('sG').innerHTML='<h3 style="margin:10px 0 6px">Google Kalender</h3>'+(t.gcal?`<p class="note">Steht im Kalender ${esc((termCals().find(c=>c.id===t.gcal.cal)||{}).label||'')}. Verschieben und Erledigen werden dort mitgezogen${t.rep?' (die Serie bleibt bestehen)':''}.</p><button class="sm" type="button" data-sg="off">Aus dem Kalender nehmen</button>`
   :termCals().length?termCals().map(c=>`<button class="btn" type="button" style="margin:0 6px 6px 0" data-sg="${esc(c.id)}">In „${esc(c.label)}“ eintragen</button>`).join(''):'<p class="note">'+esc(gMsg)+'</p>');
- $('sRem').href=remUrl(t);$('sdlg').showModal()}
+ $('sdlg').showModal()}
+$('sRem').onclick=async()=>{const t=get('tasks',syncT);if(!t)return;const txt=t.title+' – fällig '+fmt(t.due||TODAY)+(t.time?' '+t.time:'');
+ try{if(!navigator.share)throw 0;await navigator.share({title:t.title,text:txt})}catch(x){if(x&&x.name==='AbortError')return;try{await navigator.clipboard.writeText(txt);toast('Teilen geht hier nicht. Text kopiert: in Erinnerungen einfügen.')}catch(y){toast(txt)}}};
 $('sdlg').addEventListener('click',async e=>{const b=e.target.closest('[data-sg]');if(!b)return;const t=get('tasks',syncT);if(!t)return;b.disabled=true;
  if(b.dataset.sg==='off'){await gcalDrop(t);const c=get('tasks',t.id);if(c){const{gcal,...rest}=c;put('tasks',rest)}toast('Aus dem Kalender genommen')}
  else await gcalAdd(t,b.dataset.sg);
@@ -1046,7 +1038,7 @@ onForm('taskForm',()=>{const rep=$('tR').value,days=[...$('tW').querySelectorAll
  let due=$('tD').value||TODAY;if(rep==='wd'&&!days.includes(parse(due).getDay())){let d=parse(due);while(!days.includes(d.getDay()))d=addDays(d,1);due=ymd(d)}
  const t={id:uid(),title:$('tT').value.trim(),due,rep,days:rep==='wd'?days:[],who:$('tP').value,done:false};const h=$('tH').value;if(h)t.time=h;
  const sv=$('tS').value;try{localStorage.setItem('fb_sync',sv)}catch(x){}
- put('tasks',t);if(sv.startsWith('g:'))gcalAdd(t,sv.slice(2));else if(sv==='r'){const w=window.open(remUrl(t),'_blank');if(!w)location.href=remUrl(t)}
+ put('tasks',t);if(sv.startsWith('g:'))gcalAdd(t,sv.slice(2));
  setTimeout(()=>{$('tS').value=sv},0)});
 onForm('choreForm',()=>{const ppl=list($('cP').value);const p=ppl.length?ppl:kids();put('chores',{title:$('cT').value.trim(),wd:+$('cW').value,rot:p.map(w=>({t:$('cT').value.trim(),who:w})),base:monday(TODAY)})});
 onForm('medForm',()=>put('meds',{name:$('mT').value.trim(),use:$('mU').value.trim()||medGuess($('mT').value),place:$('mO').value.trim(),exp:$('mD').value,st:'da'}));
