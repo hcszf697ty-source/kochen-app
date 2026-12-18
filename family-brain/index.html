@@ -99,6 +99,13 @@ dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 #stF .sm.tag{min-height:40px}
 .seg button.on.fehlt{background:var(--hots);border-color:transparent;color:var(--hot);font-weight:700}
 #medBox{grid-column:1/-1}
+.ings{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ing{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;min-height:36px;background:var(--card);color:var(--ink);text-align:left}
+.ing.da{background:var(--oks);border-color:transparent}.ing.wenig{background:var(--sun);border-color:transparent;color:var(--sunk)}
+.ing.zettel{background:light-dark(#e3ecfb,#26324d);border-color:transparent;color:var(--btk)}.ing.fehlt{background:var(--hots);border-color:transparent;color:var(--hot);font-weight:600}
+.ing.basis{color:var(--mute);border-style:dashed}
+.ingd{padding:12px 0;border-bottom:1px solid var(--line)}.ingd:last-child{border-bottom:0}
+.ingd h3{margin:0;font-size:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
 .pl li{align-items:flex-start}.pl .pday{flex:0 0 7.5em;font-weight:700;padding-top:2px;border:0;min-height:0}
 .pl .dish{font-weight:700}.pl .why{font-size:13px;color:var(--mute)}
 .pl .acts{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;padding-left:7.5em}
@@ -169,6 +176,12 @@ details.ck ul{margin:4px 0;padding-left:20px}
    <div class="pills" id="plWk"></div>
    <div id="plBody"></div>
    <details class="ck" style="margin-top:10px"><summary>Vorlieben für die Vorschläge</summary><div id="plPrefs"></div></details>
+  </section>
+  <section class="box" id="ingBox"><h2>Zutaten pro Rezept</h2>
+   <div class="pills" id="ingWk"></div>
+   <div id="ingSum"></div>
+   <div id="ingBody"></div>
+   <p class="note">Grundlage ist der Wochenplan. Grün: im Vorrat · Gelb: nur noch wenig · Blau: steht auf dem Einkaufszettel · Rot: fehlt · gestrichelt: Grundvorrat wie Salz und Öl. Tippen auf eine rote oder gelbe Zutat setzt sie auf den Zettel. Bei Kochbuch-Gerichten stehen die Zutaten im Buch; tragt dort ein, was ihr dafür kaufen müsst.</p>
   </section>
   <div class="grid">
    <section class="box"><h2>Wochenplan Essen</h2><div id="meals"></div>
@@ -569,7 +582,7 @@ function renderPlan(){
   ${P.nope.length?`<p class="m">Nicht mehr vorschlagen:</p><div class="pills">${P.nope.map(n=>`<button class="sm" data-unnope="${esc(n)}" title="Wieder vorschlagen">${esc(n)} ✕</button>`).join('')}</div>`:''}`;
 }
 document.addEventListener('click',e=>{
- const w=e.target.closest('[data-plwk]');if(w){plWkSel=w.dataset.plwk;renderPlan();return}
+ const w=e.target.closest('[data-plwk]');if(w){plWkSel=w.dataset.plwk;renderPlan();renderIng();return}
  const u=e.target.closest('[data-unnope]');if(u){const P=plPrefs();savePlan({nope:P.nope.filter(n=>n!==u.dataset.unnope)});return}
  const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,li=b.closest('[data-pd]'),d=li&&li.dataset.pd,cur={...(plCfg().days||{})};
  if(a==='go')plPropose(false);else if(a==='all')plPropose(true);else if(a==='take')plTake();else if(a==='shop')plShop();
@@ -582,6 +595,41 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.pdev){const P=plPrefs();const dev=t.checked?[...new Set([...P.dev,t.dataset.pdev])]:P.dev.filter(x=>x!==t.dataset.pdev);if(!dev.length){t.checked=true;toast('Mindestens ein Gerät');return}savePlan({dev});return}
  if(t.dataset&&t.dataset.psrc){savePlan({[t.dataset.psrc]:t.checked});return}
  if(t.id==='plMeat')savePlan({meat:t.value})});
+// ---------- Zutaten pro Rezept ----------
+const BASIS=/^(salz|pfeffer|salz und pfeffer|salz, pfeffer|öl|olivenöl|rapsöl|essig|wasser|zucker|muskat|paprikapulver|gewürze?|kräuter der provence|currypulver|zimt|oregano|chili|chiliflocken|brühe|gemüsebrühe)\b/i;
+function zLines(){return ($('bT').value||cfg('bring').text||'').split('\n').map(x=>x.trim()).filter(Boolean)}
+function ingStat(line,zl){const n=cleanName(line);if(!n)return 'basis';
+ const st=S.stock.find(x=>x.st!=='leer'&&usesIngr(x,line));if(st&&st.st==='da')return 'da';
+ if(zl.some(z=>stKey(z)===stKey(line)||usesIngr({name:cleanName(z)},line)))return 'zettel';
+ if(st)return 'wenig';if(BASIS.test(norm(n))||/^optional/i.test(line))return 'basis';return 'fehlt'}
+const ingSplit=t=>String(t||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+function ingFor(d){const m=get('meals',d);if(!m||!m.dish)return null;const r=recBy(m.dish);const book=/\(([A-Z]+ ?\d?) S\. (\d+)\)$/.exec(m.dish);
+ return{d,m,r,book,lines:r?(r.ingr||[]):ingSplit(m.need)}}
+function renderIng(){
+ const wk=plWeek(),this_=monday(TODAY),next=ymd(addDays(parse(this_),7));
+ $('ingWk').innerHTML=[[this_,'Diese Woche'],[next,'Nächste Woche']].map(([w,l])=>`<button class="sm${w===wk?' tag':''}" data-plwk="${w}">${l}</button>`).join('');
+ const zl=zLines(),items=plDays(wk).map(ingFor).filter(Boolean);
+ const cnt={da:0,wenig:0,zettel:0,fehlt:0};
+ const el=$('ingBody');if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+ el.innerHTML=items.map(({d,m,r,book,lines})=>{const dt=parse(d);
+  const chips=lines.map(l=>{const k=ingStat(l,zl);if(k in cnt)cnt[k]++;return `<button class="ing ${k}" ${k==='fehlt'||k==='wenig'?`data-ingadd="${esc(l)}" title="Auf den Einkaufszettel"`:'tabindex="-1"'}>${esc(l)}${k==='zettel'?' ✓':''}</button>`}).join('');
+  const miss=lines.filter(l=>{const k=ingStat(l,zl);return k==='fehlt'||k==='wenig'});
+  return `<div class="ingd" data-ingd="${d}"><h3><span class="m" style="min-width:5.5em">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.</span><span>${esc(m.dish)}</span>${r?`<button class="sm" data-rec="${esc(r.id)}">Rezept</button>`:''}</h3>
+   ${r?'':`<div class="m" style="margin-top:4px">${book?'Zutaten stehen im Buch '+esc(book[1])+' auf Seite '+esc(book[2])+'.':'Kein Rezept hinterlegt.'} Was braucht ihr dafür?</div><input class="fld" data-ingneed value="${esc(m.need||'')}" placeholder="z. B. 400 g Lachs, 1 Zitrone, Spinat" style="width:100%;margin-top:6px">`}
+   ${lines.length?`<div class="ings">${chips}</div>`:''}${miss.length>1?`<button class="sm" data-ingall style="margin-top:8px">${miss.length} fehlende auf den Zettel</button>`:''}</div>`}).join('')
+  ||'<p class="empty">Für diese Woche steht noch nichts im Wochenplan. Oben „Woche vorschlagen“ und „In den Wochenplan“ tippen.</p>';
+ const tot=cnt.fehlt+cnt.wenig;
+ $('ingSum').innerHTML=items.length?`<div class="pills" style="margin:10px 0;align-items:center"><span class="ing da">${cnt.da} im Vorrat</span><span class="ing zettel">${cnt.zettel} auf dem Zettel</span><span class="ing fehlt">${cnt.fehlt} fehlen</span>${cnt.wenig?`<span class="ing wenig">${cnt.wenig} nur wenig</span>`:''}${tot?`<button class="btn y" data-ingweek>Alles Fehlende auf den Zettel</button>`:''}</div>`:'';
+}
+function ingAddMany(lines){const zl=zLines();const add=lines.filter(l=>{const k=ingStat(l,zl);return k==='fehlt'||k==='wenig'});
+ const cur=$('bT').value.trim();const have=new Set(cur.split('\n').map(stKey));const nw=[];for(const l of add){const k=stKey(l);if(!have.has(k)){have.add(k);nw.push(l)}}
+ if(!nw.length){toast('Steht schon alles auf dem Zettel');return}const t=[cur,...nw].filter(Boolean).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});toast(nw.length===1?nw[0]+' steht auf dem Zettel':nw.length+' Zutaten auf dem Zettel')}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-ingadd]');if(a){ingAddMany([a.dataset.ingadd]);return}
+ const g=e.target.closest('[data-ingall]');if(g){const x=ingFor(g.closest('[data-ingd]').dataset.ingd);if(x)ingAddMany(x.lines);return}
+ if(e.target.closest('[data-ingweek]')){ingAddMany(plDays(plWeek()).map(ingFor).filter(Boolean).flatMap(x=>x.lines))}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-ingneed'))return;const d=t.closest('[data-ingd]').dataset.ingd;const m=get('meals',d);if(m){t.blur();put('meals',{...m,need:t.value.trim()})}});
+$('bT').addEventListener('input',()=>{clearTimeout(renderIng.t);renderIng.t=setTimeout(renderIng,400)});
 // ---------- Hausapotheke ----------
 const SYM=['Kopfschmerzen','Fieber','Schmerzen','Schnupfen','Husten','Halsschmerzen','Durchfall','Übelkeit','Wunden','Insektenstich','Sonnenbrand','Allergie','Prellung'];
 const MEDK=[[/ibu|nurofen|dolormin|aspirin|ass\b|thomapyrin/,'Schmerzen, Kopfschmerzen, Fieber'],[/paracetamol|ben-u-ron|benuron/,'Fieber, Schmerzen, Kopfschmerzen'],[/fieberthermometer|thermometer/,'Fieber'],
@@ -801,6 +849,7 @@ function render(){
 
  $('medBox').hidden=!isParent();
  renderPlan();
+ renderIng();
  renderStock();
  renderBonus();
 
