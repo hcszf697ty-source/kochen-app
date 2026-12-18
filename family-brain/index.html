@@ -237,7 +237,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
  <div class="view" id="v-zuhause">
   <div class="grid">
    <section class="box"><h2>Aufgaben <small id="taskScope"></small></h2><ul class="l" id="tasks"></ul>
-    <form class="add" id="taskForm"><input type="text" id="tT" placeholder="Neue Aufgabe" required><input type="date" id="tD" aria-label="Erstes Mal fällig am"><select id="tR" aria-label="Wiederholen"><option value="">einmalig</option><option value="d">täglich</option><option value="wd">an Wochentagen …</option><option value="w">wöchentlich</option><option value="2w">alle 2 Wochen</option><option value="m">monatlich</option><option value="y">jährlich</option></select><select id="tP" aria-label="Wer?"></select>
+    <form class="add" id="taskForm"><input type="text" id="tT" placeholder="Neue Aufgabe" required><input type="date" id="tD" aria-label="Erstes Mal fällig am"><select id="tR" aria-label="Wiederholen"><option value="">einmalig</option><option value="d">täglich</option><option value="wd">an Wochentagen …</option><option value="w">wöchentlich</option><option value="2w">alle 2 Wochen</option><option value="m">monatlich</option><option value="y">jährlich</option></select><select id="tP" aria-label="Wer?"></select><input type="time" id="tH" aria-label="Uhrzeit (optional)"><select id="tS" aria-label="Erinnern"></select>
      <div class="wds" id="tW" hidden></div><button class="btn">Anlegen</button></form></section>
    <section class="box"><h2>Putz-Mission <small>wechselt jede Woche</small></h2><ul class="l" id="chores"></ul>
     <details class="ck"><summary>Neue Rotation anlegen</summary>
@@ -282,6 +282,19 @@ details.ck ul{margin:4px 0;padding-left:20px}
 <dialog id="rdlg"><div id="rBody"></div><form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn y" type="button" id="rToBring">Zutaten auf den Zettel</button><button class="btn y" type="button" id="rCooked">Gekocht</button><button class="btn">Schließen</button></form></dialog>
 <dialog id="cdlg"><h2 id="cTitle">Gekocht</h2><p class="m" id="cSub">Was ist jetzt noch da?</p><ul class="l" id="cList"></ul>
  <form class="add" id="cAddF"><input type="text" id="cAdd" list="stNames" placeholder="Weiteres verbraucht …" aria-label="Weiteres verbraucht"><button class="sm">Dazu</button></form><datalist id="stNames"></datalist>
+ <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn">Fertig</button></form></dialog>
+<dialog id="sdlg"><h2 id="sTitle">Erinnern</h2><p class="m" id="sSub"></p>
+ <div id="sG"></div>
+ <h3 style="margin:16px 0 6px">iPhone-Erinnerungen</h3>
+ <p class="note">Öffnet den Kurzbefehl „Family Brain“ auf diesem iPhone/iPad und legt die Aufgabe mit Fälligkeit in der Erinnerungen-App an.</p>
+ <a class="btn y" id="sRem" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-grid;place-items:center">In Erinnerungen übernehmen</a>
+ <details class="note" style="margin-top:10px"><summary>Kurzbefehl einmalig einrichten (2 Minuten)</summary><ol style="padding-left:1.2em;margin:6px 0">
+  <li>App <b>Kurzbefehle</b> öffnen → <b>+</b> → Name: <b>Family Brain</b>.</li>
+  <li>Unten bei „Details“ <b>Im Share-Sheet anzeigen</b> nicht nötig; stattdessen Aktion <b>Text teilen</b> hinzufügen: „Kurzbefehl-Eingabe“ bei <b>Neue Zeilen</b> teilen.</li>
+  <li>Aktion <b>Objekt aus Liste abrufen</b> → <b>Erstes Objekt</b> (das ist der Titel).</li>
+  <li>Noch einmal <b>Objekt aus Liste abrufen</b> → <b>Letztes Objekt</b> von „Geteilter Text“, danach <b>Daten aus Eingabe abrufen</b> (das ist die Fälligkeit).</li>
+  <li>Aktion <b>Neue Erinnerung hinzufügen</b>: Titel = erstes Objekt, „Erinnern“ an <b>Tag/Uhrzeit</b> = Datum, Liste nach Wunsch.</li>
+ </ol>Der Kurzbefehl muss genau „Family Brain“ heißen. Wiederholungen bitte in der Erinnerungen-App selbst einstellen. Erledigst du die Aufgabe hier, bleibt die Erinnerung bestehen: dort abhaken.</details>
  <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn">Fertig</button></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -348,7 +361,7 @@ function taskLi(t,showMove){
  const d=t.due?diff(t.due):null;
  const when=t.due?(d<0?`<span class="late">${-d===1?'seit gestern':'seit '+(-d)+' Tagen'} überfällig</span>`:d===0?'heute':fmt(t.due)):'ohne Datum';
  const r=repTxt(t);
- return `<li data-k="tasks" data-id="${esc(t.id)}"><button class="chk" data-a="done" aria-label="Erledigt"></button><div class="tx"><span>${esc(t.title)}</span><div class="m">${when}${r?' · '+esc(r):''}${t.who&&t.who!=='Alle'?' · <b>'+esc(t.who)+'</b>':''}</div></div>${/essen.*plan/i.test(t.title)?'<a class="sm" href="#essen" style="text-decoration:none;display:grid;place-items:center">Vorschlag</a>':''}${showMove?'<button class="sm" data-a="p1">+1 Tag</button><button class="sm" data-a="we">Wochenende</button>':'<button class="sm" data-a="x" aria-label="Löschen">✕</button>'}</li>`;
+ return `<li data-k="tasks" data-id="${esc(t.id)}"><button class="chk" data-a="done" aria-label="Erledigt"></button><div class="tx"><span>${esc(t.title)}</span><div class="m">${when}${t.time?' · '+esc(t.time):''}${r?' · '+esc(r):''}${t.gcal?' · im Kalender':''}${t.who&&t.who!=='Alle'?' · <b>'+esc(t.who)+'</b>':''}</div></div>${/essen.*plan/i.test(t.title)?'<a class="sm" href="#essen" style="text-decoration:none;display:grid;place-items:center">Vorschlag</a>':''}<button class="sm" data-a="sync" aria-label="Erinnern">${t.gcal?'📅':'🔔'}</button>${showMove?'<button class="sm" data-a="p1">+1 Tag</button><button class="sm" data-a="we">Wochenende</button>':'<button class="sm" data-a="x" aria-label="Löschen">✕</button>'}</li>`;
 }
 
 // ---------- Hausapotheke ----------
@@ -855,6 +868,36 @@ function evOn(d){const g=gEvents().filter(e=>e.date===d&&e.cal.kind==='t').map(e
 function schoolOn(d){return schoolCals().map(c=>{const l=gEvents().filter(e=>e.cal.id===c.id&&e.date===d&&e.time).sort((a,b)=>a.time<b.time?-1:1);
  return l.length?{label:c.label,from:l[0].time,to:l.map(x=>x.end||x.time).sort().pop(),n:l.length,first:l[0].title}:null}).filter(Boolean)}
 const gErr=e=>{const c=e&&e.code;return c==='server_not_connected'?'Google Kalender ist nicht verbunden. In claude.ai unter Einstellungen → Connectors verbinden.':c==='needs_reauth'?'Google Kalender neu verbinden: claude.ai → Einstellungen → Connectors.':c==='approval_required'||c==='not_in_manifest'?'Google Kalender braucht noch deine Freigabe für diese Seite.':c==='blocked_by_policy'?'Google Kalender ist für diese Seite nicht verfügbar.':'Google Kalender gerade nicht erreichbar'+(e&&e.message?': '+e.message:'')+'.'};
+// ---------- Aufgaben ↔ Kalender / Erinnerungen ----------
+const RR={d:'FREQ=DAILY',w:'FREQ=WEEKLY','2w':'FREQ=WEEKLY;INTERVAL=2',m:'FREQ=MONTHLY',y:'FREQ=YEARLY'},BYD=['SU','MO','TU','WE','TH','FR','SA'];
+function tSpan(t){const d=t.due||TODAY;if(t.time){const[h,m]=t.time.split(':').map(Number);const e=new Date(parse(d));e.setHours(h,m+30);return{startTime:d+'T'+t.time+':00',endTime:ymd(e)+'T'+pad(e.getHours())+':'+pad(e.getMinutes())+':00'}}
+ return{allDay:true,startTime:d+'T00:00:00',endTime:ymd(addDays(parse(d),1))+'T00:00:00'}}
+function evId(p){if(!p||typeof p!=='object')return '';if(typeof p.id==='string')return p.id;if(typeof p.eventId==='string')return p.eventId;
+ for(const k of['event','result','data','item']){const x=evId(p[k]);if(x)return x}return ''}
+async function gcalAdd(t,cal){
+ if(!mcp){toast('Google Kalender ist hier nicht verbunden.');return}
+ const arg={calendarId:cal,summary:'✓ '+t.title+(t.who&&t.who!=='Alle'?' · '+t.who:''),description:'Aufgabe aus dem Family Brain',...tSpan(t),
+  overrideReminders:[{method:'popup',minutes:t.time?15:0}]};
+ if(t.rep){const rr=t.rep==='wd'?'FREQ=WEEKLY;BYDAY='+(t.days||[]).map(x=>BYD[x]).join(','):RR[t.rep];if(rr)arg.recurrenceData=['RRULE:'+rr]}
+ try{const res=await mcp.callTool(GC,'create_event',arg);const id=evId(res&&res.payload);
+  const cur=get('tasks',t.id)||t;put('tasks',{...cur,gcal:{cal,id}});toast('Im Google Kalender eingetragen'+(t.rep?' (als Serie)':''));mcp.invalidate(GC,'list_events').catch(()=>{})}
+ catch(x){toast(x&&x.code==='tool_error'?'Google hat den Eintrag abgelehnt: '+(x.message||''):'Unklar, ob es im Kalender angekommen ist. '+gErr(x))}}
+async function gcalMove(t){if(!mcp||!t.gcal||!t.gcal.id||t.rep)return;
+ try{await mcp.callTool(GC,'update_event',{calendarId:t.gcal.cal,eventId:t.gcal.id,...tSpan(t)});mcp.invalidate(GC,'list_events').catch(()=>{})}catch(x){toast('Im Kalender nicht verschoben. '+gErr(x))}}
+async function gcalDrop(t){if(!mcp||!t.gcal||!t.gcal.id)return;
+ try{await mcp.callTool(GC,'delete_event',{calendarId:t.gcal.cal,eventId:t.gcal.id});mcp.invalidate(GC,'list_events').catch(()=>{})}catch(x){toast('Im Kalender nicht entfernt. '+gErr(x))}}
+function remUrl(t){const d=t.due||TODAY;const txt=t.title+(t.who&&t.who!=='Alle'?' ('+t.who+')':'')+'\n'+d+' '+(t.time||'08:00');
+ return 'shortcuts://run-shortcut?name='+encodeURIComponent('Family Brain')+'&input=text&text='+encodeURIComponent(txt)}
+function syncOpts(){const c=termCals();return '<option value="">nur in der App</option>'+c.map(x=>`<option value="g:${esc(x.id)}">+ Google: ${esc(x.label)}</option>`).join('')+'<option value="r">+ iPhone-Erinnerungen</option>'}
+let syncT=null;
+function openSync(t){syncT=t.id;$('sTitle').textContent=t.title;$('sSub').textContent='Fällig '+(t.due?fmt(t.due):'heute')+(t.time?' um '+t.time:'')+(repTxt(t)?' · '+repTxt(t):'');
+ $('sG').innerHTML='<h3 style="margin:10px 0 6px">Google Kalender</h3>'+(t.gcal?`<p class="note">Steht im Kalender ${esc((termCals().find(c=>c.id===t.gcal.cal)||{}).label||'')}. Verschieben und Erledigen werden dort mitgezogen${t.rep?' (die Serie bleibt bestehen)':''}.</p><button class="sm" type="button" data-sg="off">Aus dem Kalender nehmen</button>`
+  :termCals().length?termCals().map(c=>`<button class="btn" type="button" style="margin:0 6px 6px 0" data-sg="${esc(c.id)}">In „${esc(c.label)}“ eintragen</button>`).join(''):'<p class="note">'+esc(gMsg)+'</p>');
+ $('sRem').href=remUrl(t);$('sdlg').showModal()}
+$('sdlg').addEventListener('click',async e=>{const b=e.target.closest('[data-sg]');if(!b)return;const t=get('tasks',syncT);if(!t)return;b.disabled=true;
+ if(b.dataset.sg==='off'){await gcalDrop(t);const c=get('tasks',t.id);if(c){const{gcal,...rest}=c;put('tasks',rest)}toast('Aus dem Kalender genommen')}
+ else await gcalAdd(t,b.dataset.sg);
+ $('sdlg').close()});
 function watchCals(){
  if(!mcp)return;
  const ws=addDays(parse(TODAY),wOff*7-((parse(TODAY).getDay()+6)%7)),t0=parse(TODAY);
@@ -887,6 +930,7 @@ function render(){
  $('who').innerHTML=names.filter(n=>n!=='Alle').map(n=>`<button class="chip${n===iam?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')+(iam?`<button class="chip" data-n="">Wechseln</button>`:'');
  const opts='<option>Alle</option>'+names.filter(n=>n!=='Alle').map(n=>`<option>${esc(n)}</option>`).join('');
  ['evP','tP'].forEach(i=>{const v=$(i).value;$(i).innerHTML=opts;if(v)$(i).value=v});
+ {const v=$('tS').value||(()=>{try{return localStorage.getItem('fb_sync')||''}catch(x){return ''}})(),o=syncOpts();if($('tS').dataset.o!==o){$('tS').innerHTML=o;$('tS').dataset.o=o}$('tS').value=v;if($('tS').selectedIndex<0)$('tS').value=''}
  if(!$('cW').options.length)$('cW').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${WDL[i]}</option>`).join('');
  if(!$('tW').children.length)$('tW').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" value="${i}">${WD[i]}</label>`).join('');
 
@@ -974,11 +1018,11 @@ document.addEventListener('click',e=>{
  const td=e.target.closest('[data-today]');if(td){const rr=get('recipes',td.dataset.today);if(rr){put('meals',{id:TODAY,dish:rr.name});toast(rr.name+' steht heute auf dem Plan')}return}
  const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
  const li=b.closest('[data-k]')||b;const k=li.dataset.k,id=li.dataset.id,o=k&&get(k,id);if(!o)return;
- const a=b.dataset.a;
- if(a==='x')del(k,id);
- else if(a==='done'){if(o.rep){const n=nextDue(o);put(k,{...o,due:n});toast('Erledigt. Nächstes Mal: '+fmt(n))}else put(k,{...o,done:true})}
- else if(a==='p1')put(k,{...o,due:ymd(addDays(parse(TODAY),1))});
- else if(a==='we')put(k,{...o,due:weekend()});
+ const a=b.dataset.a,T=k==='tasks';
+ if(a==='sync'&&T){openSync(o);return}
+ if(a==='x'){del(k,id);if(T)gcalDrop(o)}
+ else if(a==='done'){if(o.rep){const n=nextDue(o);put(k,{...o,due:n});toast('Erledigt. Nächstes Mal: '+fmt(n))}else{put(k,{...o,done:true});if(T)gcalDrop(o)}}
+ else if(a==='p1'||a==='we'){const n={...o,due:a==='p1'?ymd(addDays(parse(TODAY),1)):weekend()};put(k,n);if(T)gcalMove(n)}
 });
 document.addEventListener('change',e=>{
  const t=e.target;
@@ -999,7 +1043,10 @@ const onForm=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();if(
 onForm('taskForm',()=>{const rep=$('tR').value,days=[...$('tW').querySelectorAll('input:checked')].map(x=>+x.value);
  if(rep==='wd'&&!days.length){toast('Bitte mindestens einen Wochentag wählen');return false}
  let due=$('tD').value||TODAY;if(rep==='wd'&&!days.includes(parse(due).getDay())){let d=parse(due);while(!days.includes(d.getDay()))d=addDays(d,1);due=ymd(d)}
- put('tasks',{title:$('tT').value.trim(),due,rep,days:rep==='wd'?days:[],who:$('tP').value,done:false})});
+ const t={id:uid(),title:$('tT').value.trim(),due,rep,days:rep==='wd'?days:[],who:$('tP').value,done:false};const h=$('tH').value;if(h)t.time=h;
+ const sv=$('tS').value;try{localStorage.setItem('fb_sync',sv)}catch(x){}
+ put('tasks',t);if(sv.startsWith('g:'))gcalAdd(t,sv.slice(2));else if(sv==='r'){const w=window.open(remUrl(t),'_blank');if(!w)location.href=remUrl(t)}
+ setTimeout(()=>{$('tS').value=sv},0)});
 onForm('choreForm',()=>{const ppl=list($('cP').value);const p=ppl.length?ppl:kids();put('chores',{title:$('cT').value.trim(),wd:+$('cW').value,rot:p.map(w=>({t:$('cT').value.trim(),who:w})),base:monday(TODAY)})});
 onForm('medForm',()=>put('meds',{name:$('mT').value.trim(),use:$('mU').value.trim()||medGuess($('mT').value),place:$('mO').value.trim(),exp:$('mD').value,st:'da'}));
 $('mT').addEventListener('change',()=>{if(!$('mU').value)$('mU').value=medGuess($('mT').value)});
