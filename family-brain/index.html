@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Brain</title>
-<meta name="claude:search" content="Gemeinsames Familien-Cockpit für iPad und Handy: Tagesübersicht, Kalender, Essensplan mit Rezepten, wiederkehrende Haushaltsaufgaben, Putz-Rotation, Hausapotheke, Pflicht- und Bonusaufgaben mit Abnahme sowie ein privater Bereich. Jede Person tippt ihren Namen an und sieht ihre Aufgaben. Kräftiges Tomatenrot mit Buttergelb, große runde Schrift, Navigation unten wie in einer App. Auch: Familienplaner, Haushalts-App, Ämtliplan.">
+<meta name="claude:search" content="Gemeinsames Familien-Cockpit für iPad und Handy: Tagesübersicht, Kalender, Essensplan mit Rezepten und Kochbuch-Register, wiederkehrende Haushaltsaufgaben, Putz-Rotation, Hausapotheke, Pflicht- und Bonusaufgaben mit Abnahme sowie ein privater Bereich. Jede Person tippt ihren Namen an und sieht ihre Aufgaben. Kräftiges Tomatenrot mit Buttergelb, große runde Schrift, Navigation unten wie in einer App. Auch: Familienplaner, Haushalts-App, Ämtliplan.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Brain">
@@ -160,6 +160,11 @@ details.ck ul{margin:4px 0;padding-left:20px}
     <form class="add" id="recForm"><input type="text" id="rN" placeholder="Name des Gerichts" required><input type="text" id="rZ" placeholder="Zeit, z. B. 20 Min"><textarea id="rI" placeholder="Zutaten, eine pro Zeile"></textarea><textarea id="rS" placeholder="Zubereitung, ein Schritt pro Zeile"></textarea><input type="text" id="rH" placeholder="Hinweis, z. B. Fleisch optional"><button class="btn">Rezept speichern</button></form>
    </details>
   </section>
+ <section class="box"><h2>Kochbücher <small id="bkCount"></small></h2>
+   <div class="pills" id="bkF"></div><div class="pills" id="bkK" style="margin-top:6px"></div>
+   <input class="fld" id="bkQ" type="search" placeholder="Suchen, z. B. Hähnchen, Lachs, Suppe" aria-label="In den Kochbüchern suchen" style="width:100%;margin-top:10px">
+   <ul class="l" id="bkList"></ul><button class="sm" id="bkMore" hidden>Mehr anzeigen</button>
+   <p class="note">Register eurer LowCarbBenni-Bücher: Name, Buch und Seite. Das Rezept selbst steht im Buch. Mit „Einplanen“ landet es im Wochenplan, inklusive Seitenzahl.</p></section>
  </div>
 
  <div class="view" id="v-zuhause">
@@ -220,7 +225,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fE=x=>x.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 $('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 
-const KINDS=['tasks','events','meals','chores','meds','config','recipes','claims','duty'];
+const KINDS=['tasks','events','meals','chores','meds','config','recipes','claims','duty','books'];
 const S={};KINDS.forEach(k=>S[k]=[]);S.priv=[];
 let db=null,me=null,mode='nur auf diesem Gerät';
 let iam=(()=>{try{return localStorage.getItem('fb_iam')||''}catch(e){return ''}})();
@@ -433,6 +438,26 @@ function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;$('rBody'
 function toBring(id){const r=get('recipes',id);if(!r)return;const cur=$('bT').value.trim();const t=(cur?cur+'\n':'')+(r.ingr||[]).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});toast('Zutaten stehen auf dem Bring-Zettel')}
 $('rToBring').onclick=()=>openRec&&toBring(openRec);
 
+// ---------- Kochbuch-Register ----------
+let bkBook='',bkKind='',bkN=40;
+const bkAll=()=>S.books.slice().sort((a,b)=>(a.short||'').localeCompare(b.short||'')).flatMap(b=>(b.items||[]).map(([n,p,k])=>({n,p,k,b:b.id,s:b.short,t:b.tag})));
+const bkLabel=x=>x.n+' ('+x.s+' S. '+x.p+')';
+function renderBooks(){
+ const all=bkAll();$('bkCount').textContent=all.length?all.length+' Rezepte in '+S.books.length+' Büchern':'';
+ const chip=(attr,v,cur,l)=>`<button class="sm${v===cur?' tag':''}" ${attr}="${esc(v)}">${esc(l)}</button>`;
+ $('bkF').innerHTML=chip('data-bkb','',bkBook,'Alle Bücher')+S.books.slice().sort((a,b)=>(a.short||'').localeCompare(b.short||'')).map(b=>chip('data-bkb',b.id,bkBook,b.short+' · '+b.tag)).join('');
+ $('bkK').innerHTML=['','Herzhaft','Suppe & Eintopf','Brot & Backen','Süßes'].map(k=>chip('data-bkk',k,bkKind,k||'Alles')).join('');
+ const q=$('bkQ').value.trim().toLowerCase();
+ const f=all.filter(x=>(!bkBook||x.b===bkBook)&&(!bkKind||x.k===bkKind)&&(!q||x.n.toLowerCase().includes(q)));
+ const days=[...Array(14)].map((_,i)=>ymd(addDays(parse(TODAY),i)));
+ $('bkList').innerHTML=f.slice(0,bkN).map(x=>`<li><div class="tx"><span>${esc(x.n)}</span><div class="m">${esc(x.s)} · Seite ${x.p} · ${esc(x.k)}</div></div><select class="fld" style="flex:0 1 11em" data-plan="${esc(bkLabel(x))}" aria-label="Einplanen"><option value="">Einplanen …</option>${days.map(d=>`<option value="${d}">${d===TODAY?'Heute':fmt(d)}</option>`).join('')}</select></li>`).join('')||'<li class="empty">'+(S.books.length?'Nichts gefunden.':'Noch keine Bücher eingetragen.')+'</li>';
+ $('bkMore').hidden=f.length<=bkN;
+}
+$('bkQ').addEventListener('input',()=>{bkN=40;renderBooks()});
+$('bkMore').onclick=()=>{bkN+=60;renderBooks()};
+$('v-essen').addEventListener('click',e=>{const b=e.target.closest('[data-bkb],[data-bkk]');if(!b)return;if('bkb' in b.dataset)bkBook=b.dataset.bkb;else bkKind=b.dataset.bkk;bkN=40;renderBooks()});
+$('bkList').addEventListener('change',e=>{const t=e.target;if(!t.dataset.plan||!t.value)return;const d=t.value;put('meals',{id:d,dish:t.dataset.plan});toast(t.dataset.plan+' · '+(d===TODAY?'heute':fmt(d)));t.value=''});
+
 // ---------- Google Kalender ----------
 const GC='Google Calendar';
 let mcp=null,allCals=null,gMap={},gMsg='Google Kalender: noch nicht verbunden. Termine aus der App werden angezeigt.',unsub=[],wKey='',wOff=0;
@@ -520,7 +545,7 @@ function render(){
  // Essen
  const ms=parse(monday(TODAY)),mealsEl=$('meals');
  if(!mealsEl.contains(document.activeElement)){
-  mealsEl.innerHTML=[...Array(7)].map((_,i)=>{const d=ymd(addDays(ms,i)),m=get('meals',d),r=m&&recBy(m.dish);return `<label class="meal${d===TODAY?' today':''}"><span>${fmt(d)}</span><input data-day="${d}" list="recList" value="${esc(m?m.dish:'')}" placeholder="Gericht"><span>${r?`<button class="sm" type="button" data-rec="${esc(r.id)}">Rezept</button>`:''}</span></label>`}).join('')+`<datalist id="recList">${S.recipes.map(r=>`<option value="${esc(r.name)}">`).join('')}</datalist>`;
+  mealsEl.innerHTML=[...Array(7)].map((_,i)=>{const d=ymd(addDays(ms,i)),m=get('meals',d),r=m&&recBy(m.dish);return `<label class="meal${d===TODAY?' today':''}"><span>${fmt(d)}</span><input data-day="${d}" list="recList" value="${esc(m?m.dish:'')}" placeholder="Gericht"><span>${r?`<button class="sm" type="button" data-rec="${esc(r.id)}">Rezept</button>`:''}</span></label>`}).join('')+`<datalist id="recList">${S.recipes.map(r=>`<option value="${esc(r.name)}">`).join('')}${bkAll().map(x=>`<option value="${esc(bkLabel(x))}">`).join('')}</datalist>`;
  }
  const bt_=$('bT');if(document.activeElement!==bt_){bt_.value=cfg('bring').text||''}
  const q=$('recQ').value.trim().toLowerCase();
@@ -529,6 +554,7 @@ function render(){
  const openIds=[...$('recipes').querySelectorAll('details[open]')].map(d=>d.dataset.id);
  $('recipes').innerHTML=rs.map(r=>`<details class="rec" data-id="${esc(r.id)}"${openIds.includes(r.id)?' open':''}><summary><span>${esc(r.name)}</span><span class="m">${esc(r.time||'')}</span></summary><div class="in">${recHtml(r).replace(/^<h2>.*?<\/h2>/,'')}<div class="pills" style="margin-top:8px"><button class="btn y" data-tob="${esc(r.id)}">Zutaten auf den Zettel</button><button class="sm" data-today="${esc(r.id)}">Heute kochen</button><button class="sm" data-k="recipes" data-id="${esc(r.id)}" data-a="x">Löschen</button></div></div></details>`).join('')||'<p class="empty">Noch keine Rezepte.</p>';
 
+ if(!$('bkList').contains(document.activeElement))renderBooks();
  // Zuhause
  $('taskScope').textContent=iam?'für '+iam:'ganze Familie';
  $('tasks').innerHTML=S.tasks.filter(t=>!t.done&&mine(t)).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>taskLi(t,false)).join('')||'<li class="empty">Keine offenen Aufgaben.</li>';
