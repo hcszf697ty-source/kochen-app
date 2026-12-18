@@ -4,36 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Brain</title>
-<meta name="claude:search" content="Gemeinsames Familien-Cockpit für iPad und Handy: Tagesübersicht, Kalender, Essensplan mit Rezepten und Kochbuch-Register, wiederkehrende Haushaltsaufgaben, Putz-Rotation, Hausapotheke, Pflicht- und Bonusaufgaben mit Abnahme sowie ein privater Bereich. Jede Person tippt ihren Namen an und sieht ihre Aufgaben. Kräftiges Tomatenrot mit Buttergelb, große runde Schrift, Navigation unten wie in einer App. Auch: Familienplaner, Haushalts-App, Ämtliplan.">
+<meta name="claude:search" content="Gemeinsames Familien-Cockpit für iPad und Handy: Tagesübersicht, Kalender, Essensplan mit Rezepten und Kochbuch-Register, wiederkehrende Haushaltsaufgaben, Putz-Rotation, Hausapotheke, Pflicht- und Bonusaufgaben mit Abnahme sowie ein privater Bereich. Jede Person tippt ihren Namen an und sieht ihre Aufgaben. Ruhiges Blau auf hellem Grund, große runde Schrift, Navigation unten wie in einer App. Auch: Familienplaner, Haushalts-App, Ämtliplan.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Brain">
-<meta name="theme-color" content="#e8452c">
+<meta name="theme-color" content="#2f55d4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fffaf3,#1a1210);--card:light-dark(#ffffff,#2a1d1a);--ink:light-dark(#22140f,#fbefe6);--mute:light-dark(#6f5a50,#c9b3a6);
---red:#e8452c;--redd:light-dark(#c2331d,#ff7a62);--sun:#ffd84d;--sunk:#3a2a00;--line:light-dark(#f0e2d6,#3d2b26);--ok:light-dark(#1f7a4d,#6fd39f);--oks:light-dark(#dff3e8,#1d3a2b)}
+--bg:light-dark(#f4f6fb,#0f1420);--card:light-dark(#ffffff,#182033);--ink:light-dark(#172033,#e8edf7);--mute:light-dark(#5b6578,#a3adc2);
+--red:light-dark(#2f55d4,#5b7cf0);--redd:light-dark(#2445b8,#a9bcff);--sun:light-dark(#dfe8ff,#25335a);--sunk:light-dark(#13254d,#e3ebff);--line:light-dark(#e3e8f2,#2a3550);--ok:light-dark(#1f7a4d,#6fd39f);--oks:light-dark(#dff3e8,#1d3a2b);
+--hot:light-dark(#d9482b,#ff8a6e);--hots:light-dark(#ffe6df,#4a2219);--hd:light-dark(#2f55d4,#1b2950)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-header{background:var(--red);color:#fff;padding-top:env(safe-area-inset-top)}
+header{background:var(--hd);color:#fff;padding-top:env(safe-area-inset-top)}
 .top{max-width:1240px;margin:auto;padding:16px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
 h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;letter-spacing:-.5px}
 .date{opacity:.9;font-weight:500}
 .sp{flex:1}
 .who{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{border:0;border-radius:999px;padding:6px 14px;min-height:44px;background:rgba(255,255,255,.18);color:#fff;font-weight:500}
-.chip.on{background:var(--sun);color:var(--sunk);font-weight:700}
+.chip.on{background:#fff;color:#2445b8;font-weight:700}
 .gear{background:transparent;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:12px;width:44px;height:44px;font-size:20px}
 .stats{max-width:1240px;margin:auto;padding:14px 16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .stat{background:rgba(0,0,0,.14);border-radius:16px;padding:10px 14px;color:#fff;text-decoration:none}
 .stat b{display:block;font-size:30px;font-weight:800;line-height:1.1}
-.stat.hot{background:var(--sun);color:var(--sunk)}
+.stat.hot{background:#fff;color:#d9482b}
 main{max-width:1240px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
 section.box{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line);margin-bottom:16px}
@@ -46,12 +47,12 @@ ul.l li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1p
 ul.l li:last-child{border-bottom:0}
 .tx{flex:1 1 160px}
 .m{font-size:13px;color:var(--mute)}
-.late{color:var(--redd);font-weight:700}
+.late{color:var(--hot);font-weight:700}
 .chk{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--red);background:transparent;flex:none;display:grid;place-items:center;font-weight:800}
 .sm{border:1px solid var(--line);background:transparent;border-radius:10px;padding:4px 10px;min-height:40px;font-size:14px;color:var(--mute)}
 .sm:hover{color:var(--ink);border-color:var(--mute)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sun);color:var(--sunk)}
-.tag.r{background:var(--red);color:#fff}.tag.g{background:var(--oks);color:var(--ok)}
+.tag.r{background:var(--hots);color:var(--hot)}.tag.g{background:var(--oks);color:var(--ok)}
 form.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 form.add input,form.add select,form.add textarea,.fld{flex:1 1 120px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
 form.add input[type=text]{flex:3 1 180px}
@@ -175,7 +176,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
    <section class="box"><h2>Putz-Mission <small>wechselt jede Woche</small></h2><ul class="l" id="chores"></ul>
     <details class="ck"><summary>Neue Rotation anlegen</summary>
     <form class="add" id="choreForm"><input type="text" id="cT" placeholder="z. B. Treppe saugen" required><select id="cW" aria-label="Wochentag"></select><input type="text" id="cP" placeholder="Reihenfolge, z. B. Hanna, Oskar"><button class="btn">Dazu</button></form></details></section>
-   <section class="box"><h2>Hausapotheke</h2><ul class="l" id="meds"></ul>
+   <section class="box" id="medBox"><h2>Hausapotheke</h2><ul class="l" id="meds"></ul>
     <form class="add" id="medForm"><input type="text" id="mT" placeholder="Medikament" required><input type="month" id="mD" aria-label="Haltbar bis"><button class="btn">Dazu</button></form>
     <p class="note">Ab 30 Tagen vor Ablauf erscheint eine Erinnerung unter „Heute“. Fehlt das Datum, erinnert die App daran.</p></section>
   </div>
@@ -198,6 +199,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
  <label class="m" for="famIn">Alle</label><input id="famIn" type="text" placeholder="Ulrike, Marcel, Hanna, Oskar">
  <label class="m" for="famKids">Kinder (machen Bonusaufgaben)</label><input id="famKids" type="text" placeholder="Hanna, Oskar">
  <label class="m" for="famMin">Kinder, die Computerzeit statt Geld bekommen</label><input id="famMin" type="text" placeholder="Oskar">
+ <label style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px"><input type="checkbox" id="famShared" style="width:24px;height:24px;margin:0"> Dieses Gerät ist das gemeinsame Familien-iPad (wechselt nach 3 Minuten zurück zur Namenswahl)</label>
  <h2 style="margin-top:18px">Kalender</h2>
  <p class="note">Wähle, welche Google-Kalender als <b>Termine</b> oder als <b>Stundenplan</b> erscheinen. Beim Stundenplan als Namen das Kind eintragen.</p>
  <div id="calPick" class="note">Kalender werden geladen …</div>
@@ -255,7 +257,7 @@ const kids=()=>cfg('family').kids||[];
 const minKids=()=>cfg('family').minutes||[];
 const parents=()=>fam().filter(n=>!kids().includes(n)&&n!=='Alle');
 const isKid=()=>kids().includes(iam),isParent=()=>parents().includes(iam);
-const mine=x=>!iam||!x.who||x.who==='Alle'||x.who===iam;
+const mineW=w=>!iam||!w||w==='Alle'||w===iam;const mine=x=>mineW(x.who);
 
 // ---------- Aufgaben ----------
 const RL={d:'täglich',w:'wöchentlich','2w':'alle 2 Wochen',m:'monatlich',y:'jährlich'};
@@ -299,7 +301,7 @@ const BT=[
 ];
 const CAP=60;
 const DUT=[
- {k:'spueler',n:'Spüler prüfen und ausräumen',per:'day',multi:true,who:'*each',u:'täglich nachschauen, geht mehrfach am Tag',c:['Nachgeschaut, ob der Spüler fertig ist','Falls ja: Geschirr und Besteck weggeräumt','Spüler danach leer']},
+ {k:'spueler',n:'Spüler prüfen und ausräumen',per:'day',multi:true,who:'*notbad',u:'in deiner Spüler-Woche täglich nachschauen, geht mehrfach am Tag',c:['Nachgeschaut, ob der Spüler fertig ist','Falls ja: Geschirr und Besteck weggeräumt','Spüler danach leer']},
  {k:'baeder',n:'Bäder putzen',per:'week',who:'*bad',u:'im Wochenwechsel, einmal pro Woche',c:['Waschbecken und Armaturen sauber','Toilette gereinigt','Dusche oder Wanne sauber','Spiegel geputzt','Boden gesaugt, Mülleimer geleert']},
  {k:'schmutz',n:'Schmutzwäsche ins Schlafzimmer bringen',per:'week',who:'*each',u:'spätestens Samstag früh',c:['Schmutzwäsche aus Zimmer und Bad geholt','Taschen kontrolliert','Alles im Schlafzimmer abgelegt']},
  {k:'staub',n:'Staub wischen',per:'week',who:'*each',u:'einmal pro Woche, sonntags',c:['Fensterbänke','Regale und Ablagen','Tische und Anrichten','Lappen ausgespült']},
@@ -317,7 +319,7 @@ const active=k=>S.claims.find(c=>c.t===k&&c.st!=='abgenommen');
 const earnedMin=w=>S.claims.filter(c=>c.who===w&&c.st==='abgenommen').reduce((a,c)=>a+val(c),0);
 const openEur=w=>S.claims.filter(c=>c.who===w&&c.st==='abgenommen'&&!c.paid).reduce((a,c)=>a+val(c),0);
 const redeemed=w=>{const r=(cfg('bonus').redeemed||{})[w]||{};return{sa:r.sa||0,so:r.so||0}};
-function dutiesFor(kid,mon){return DUT.filter(d=>d.who==='shared'||d.who==='*each'||(d.who==='*bad'&&badWho(mon)===kid)).map(d=>({...d,owner:d.who==='shared'?'shared':kid}))}
+function dutiesFor(kid,mon){return DUT.filter(d=>d.who==='shared'||d.who==='*each'||(d.who==='*bad'&&badWho(mon)===kid)||(d.who==='*notbad'&&badWho(mon)!==kid)).map(d=>({...d,owner:d.who==='shared'?'shared':kid}))}
 function dEntries(d,day,kid){const wk=monday(day);return S.duty.filter(e=>e.k===d.k&&(d.owner==='shared'||e.who===kid)&&(d.per==='day'?e.p===day:monday(e.p)===wk))}
 const canDuty=(d,kid)=>isParent()||iam===kid;
 function dutyRow(d,day,kid,compact){
@@ -384,7 +386,7 @@ function renderBonus(){
  const done=S.claims.filter(c=>c.st==='abgenommen').slice().sort((a,b)=>(b.d||'')<(a.d||'')?-1:1);
  h+=`<section class="box" style="margin-top:16px"><h2>Schon abgenommen</h2><ul class="l">${done.map(c=>{const t=bt(c.t);return `<li><div class="tx"><span>${esc(t?t.n:c.t)}</span><div class="m">${esc(c.who)}${c.d?' · '+fmt(c.d):''} · ${valTxt(c)}${c.paid?' · ausgezahlt':''}</div></div><span class="tag g">abgenommen</span></li>`}).join('')||'<li class="empty">Noch nichts in dieser Woche.</li>'}</ul></section>`;
  h+=`<section class="box"><h2>So läuft es</h2><ul>
- <li>Pflicht bleibt Pflicht und wird nicht bezahlt: Spüler prüfen und ausräumen (täglich, bei mehreren Malen jedes Mal abhaken), Müll rausbringen, Bäder putzen im Wochenwechsel, Staub wischen, eigenes Zimmer aufräumen, Schmutzwäsche spätestens Samstag früh ins Schlafzimmer. Auch Pflicht wird abgenommen.</li>
+ <li>Pflicht bleibt Pflicht und wird nicht bezahlt: Bäder und Spüler wechseln wöchentlich, wer das Bad hat, hat keinen Spüler und umgekehrt (Spüler täglich, bei mehreren Malen jedes Mal abhaken). Dazu Müll rausbringen, Staub wischen, eigenes Zimmer aufräumen, Schmutzwäsche spätestens Samstag früh ins Schlafzimmer. Auch Pflicht wird abgenommen.</li>
  <li>Abhaken geht für heute und vergangene Tage dieser Woche, nicht im Voraus.</li>
  <li>Wäsche aufhängen und abnehmen zählen pro Ladung, jede Ladung wird einzeln abgenommen.</li>
  <li>Geld oder Computerzeit, je nach Kind: 1 € entspricht 5 Minuten. Es wird nichts umgerechnet.</li>
@@ -392,7 +394,7 @@ function renderBonus(){
  <li>Alle anderen Bonusaufgaben macht immer nur eine Person gleichzeitig. Wer zuerst übernimmt, hat sie.</li>
  <li>Bezahlt wird erst, wenn ${esc(parents().join(' oder '))} die Aufgabe abgenommen haben.</li></ul>
  <p class="note">Wer abnehmen darf, richtet sich nach der Namenswahl oben. Das funktioniert nach dem Vertrauensprinzip.</p></section>`;
- if(isParent())h+=`<section class="box"><h2>Für ${esc(parents().join(' und '))}</h2><p class="m">Bäder diese Woche: <b>${esc(badWho(wm))}</b>. Stimmt das nicht, tauscht der Knopf die Reihenfolge.</p><button class="btn gh" data-b="swapbad">Bäder tauschen</button>
+ if(isParent())h+=`<section class="box"><h2>Für ${esc(parents().join(' und '))}</h2><p class="m">Diese Woche: Bad <b>${esc(badWho(wm))}</b>, Spüler <b>${esc(kids().filter(k=>k!==badWho(wm)).join(', '))}</b>. Stimmt das nicht, tauscht der Knopf beides.</p><button class="btn gh" data-b="swapbad">Bad und Spüler tauschen</button>
  <p class="m" style="margin-top:14px">Neue Woche: Computerzeit verfällt, ausgezahlte Aufgaben verschwinden. Offenes und alles, was auf Abnahme wartet, bleibt.</p><button class="btn gh" data-b="newweek">${confirmNew?'Wirklich neue Woche starten?':'Neue Woche starten'}</button></section>`;
  el.innerHTML=h;
 }
@@ -502,18 +504,18 @@ function saveCals(){if(!allCals||!$('calPick').querySelector('[data-cal]'))retur
 // ---------- Darstellung ----------
 function render(){
  const names=fam();
- $('who').innerHTML=names.filter(n=>n!=='Alle').map(n=>`<button class="chip${n===iam?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')+`<button class="chip${!iam?' on':''}" data-n="">Alle</button>`;
+ $('who').innerHTML=names.filter(n=>n!=='Alle').map(n=>`<button class="chip${n===iam?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')+(iam?`<button class="chip" data-n="">Wechseln</button>`:'');
  const opts='<option>Alle</option>'+names.filter(n=>n!=='Alle').map(n=>`<option>${esc(n)}</option>`).join('');
  ['evP','tP'].forEach(i=>{const v=$(i).value;$(i).innerHTML=opts;if(v)$(i).value=v});
  if(!$('cW').options.length)$('cW').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${WDL[i]}</option>`).join('');
  if(!$('tW').children.length)$('tW').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" value="${i}">${WD[i]}</label>`).join('');
 
- const due=S.tasks.filter(t=>!t.done&&t.due&&t.due<=TODAY&&mine(t)).sort((a,b)=>a.due<b.due?-1:1);
- const medDue=iam&&!isParent()?[]:S.meds.filter(m=>medState(m).due);
+ const due=!iam?[]:S.tasks.filter(t=>!t.done&&t.due&&t.due<=TODAY&&mine(t)).sort((a,b)=>a.due<b.due?-1:1);
+ const medDue=!isParent()?[]:S.meds.filter(m=>medState(m).due);
  const late=due.filter(t=>t.due<TODAY).length+medDue.filter(m=>medState(m).late).length;
  const evToday=evOn(TODAY),school=schoolOn(TODAY);
  const wm=monday(TODAY);
- const dk=isKid()?[iam]:kids();
+ const dk=isKid()?[iam]:[];
  const dutyOpen=dk.reduce((n,k)=>n+dutiesFor(k,wm).filter(d=>!d.need&&!dEntries(d,TODAY,k).length).length,0);
  const abn=S.duty.filter(e=>e.st==='erledigt').length+S.claims.filter(c=>c.st==='erledigt').length;
  const all=due.length+medDue.length;
@@ -521,18 +523,19 @@ function render(){
  $('stats').innerHTML=[[all,'fällig heute','heute',late>0],[late,'überfällig','heute',late>0],[dutyOpen,'Pflicht offen','heute',false],isParent()?[abn,'zur Abnahme','bonus',abn>0]:[evToday.length,'Termine heute','kalender',false]]
   .map(([n,l,v,h])=>`<a class="stat${h?' hot':''}" href="#${v}"><b>${n}</b>${l}</a>`).join('');
  const sach=(n,a,b)=>n===1?'1 Sache '+a:n+' Sachen '+b;
- $('hero').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#e8452c"/><path d="M38 64c-8-2-10-16 0-20 0-12 16-16 22-8 8-8 24-2 22 10 10 4 8 18-2 20 0 10-14 14-20 6-8 6-22 2-22-8z" fill="#fff"/><path d="M60 40v44M46 52c6 2 8 8 14 8M74 52c-6 2-8 8-14 8" stroke="#e8452c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+ if(!iam){$('hero').innerHTML=`<div><h2>Wer bist du?</h2><div class="who" style="margin-top:8px">${names.filter(n=>n!=='Alle').map(n=>`<button class="btn" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="m" style="margin-top:8px">Danach siehst du nur deine eigenen Aufgaben.</div></div>`}else
+ $('hero').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#2f55d4"/><path d="M38 64c-8-2-10-16 0-20 0-12 16-16 22-8 8-8 24-2 22 10 10 4 8 18-2 20 0 10-14 14-20 6-8 6-22 2-22-8z" fill="#fff"/><path d="M60 40v44M46 52c6 2 8 8 14 8M74 52c-6 2-8 8-14 8" stroke="#2f55d4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
  <div><h2>${iam?'Hallo '+esc(iam)+'! ':''}${all?(late?sach(late,'ist','sind')+' überfällig. Heute zuerst!':sach(all,'steht','stehen')+' heute an.'):'Alles erledigt. Schönen Tag!'}</h2>
- <div>${iam?'Du siehst deine Aufgaben. „Alle“ zeigt die ganze Familie, gut fürs iPad.':'Ansicht für die ganze Familie. Tippe oben auf deinen Namen für deine Aufgaben.'} · Speicher: ${mode}</div></div>`;
+ <div>Du siehst nur deine Aufgaben. Gemeinsame Aufgaben („Alle“) sehen alle.${shared?' Dieses iPad wechselt nach 3 Minuten ohne Bedienung zurück zur Namenswahl.':''}</div></div>`;
  $('dueCount').textContent=all?all+' offen':'';
  $('dueList').innerHTML=(due.map(t=>taskLi(t,true)).join('')+medDue.map(m=>{const s=medState(m);return `<li><span class="tag r" aria-hidden="true">+</span><div class="tx"><span>${s.lbl==='Datum fehlt'?'Verfallsdatum nachtragen: ':'Aussortieren: '}${esc(m.name)}</span><div class="m">Hausapotheke · ${s.lbl}</div></div><a class="sm" href="#zuhause" style="text-decoration:none;display:grid;place-items:center">Öffnen</a></li>`}).join(''))||'<li class="empty">Nichts fällig.</li>';
- $('todayDuty').innerHTML=dk.map(k=>dutiesFor(k,wm).filter(d=>!d.need&&!(d.owner==='shared'&&k!==dk[0])).map(d=>dutyRow(d,TODAY,k,true)).join('')).join('')||'<li class="empty">Keine Pflichtaufgaben eingetragen.</li>';
+ $('todayDuty').innerHTML=dk.map(k=>dutiesFor(k,wm).filter(d=>!d.need&&!(d.owner==='shared'&&k!==dk[0])).map(d=>dutyRow(d,TODAY,k,true)).join('')).join('')||(iam?'<li class="empty">'+(isKid()?'Keine Pflicht heute.':'Pflicht haben nur die Kinder. Abnehmen geht im Tab Bonus.')+'</li>':'<li class="empty">Tippe oben auf deinen Namen.</li>');
  $('todayEv').innerHTML=evToday.map(e=>`<li><div class="tx"><span>${esc(e.title)}</span><div class="m">${esc(e.time?e.time+(e.end?'–'+e.end:''):'ganztägig')}${e.who&&e.who!=='Alle'?' · '+esc(e.who):''} · ${esc(e.src||'App')}</div></div></li>`).join('')||'<li class="empty">Keine Termine heute.</li>';
  $('todaySchool').innerHTML=school.map(x=>`<li><div class="tx"><span><b>${esc(x.label)}</b>: ${esc(x.from)}–${esc(x.to)}</span><div class="m">${x.n} Stunden · ${esc(x.first)}</div></div></li>`).join('')||`<li class="empty">${schoolCals().length?'Heute keine Schule.':'Noch kein Stundenplan verbunden (⚙ → Kalender).'}</li>`;
  $('calState').textContent=gMsg;
  const tm=get('meals',TODAY),tr=tm&&recBy(tm.dish);
  $('todayMeal').innerHTML=tm&&tm.dish?`<b style="color:var(--ink)">${esc(tm.dish)}</b> ${tr?`<button class="sm" data-rec="${esc(tr.id)}">Rezept</button>`:''}`:'Noch nichts geplant. Im Tab Essen eintragen.';
- $('todayChore').innerHTML=S.chores.map(c=>{const s=rotStep(c,wm);return s?`<li><div class="tx"><span>${esc(s.t||c.title)}</span><div class="m">${WDL[+c.wd]||''} · <b>${esc(s.who)}</b></div></div></li>`:''}).join('')||'<li class="empty">Keine Putz-Mission.</li>';
+ $('todayChore').innerHTML=S.chores.filter(c=>{const s=rotStep(c,wm);return s&&mineW(s.who)}).map(c=>{const s=rotStep(c,wm);return s?`<li><div class="tx"><span>${esc(s.t||c.title)}</span><div class="m">${WDL[+c.wd]||''} · <b>${esc(s.who)}</b></div></div></li>`:''}).join('')+(kids().length>1&&(!iam||isKid())?kids().filter(k=>k!==badWho(wm)&&mineW(k)).map(k=>`<li><div class="tx"><span>Spüler-Woche</span><div class="m">täglich · <b>${esc(k)}</b></div></div></li>`).join(''):'')||'<li class="empty">Diese Woche keine Putz-Mission für dich.</li>';
 
  // Kalender
  const ws=addDays(parse(TODAY),wOff*7-((parse(TODAY).getDay()+6)%7));
@@ -555,11 +558,12 @@ function render(){
 
  if(!$('bkList').contains(document.activeElement))renderBooks();
  // Zuhause
- $('taskScope').textContent=iam?'für '+iam:'ganze Familie';
- $('tasks').innerHTML=S.tasks.filter(t=>!t.done&&mine(t)).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>taskLi(t,false)).join('')||'<li class="empty">Keine offenen Aufgaben.</li>';
- $('chores').innerHTML=S.chores.map(c=>{const s=rotStep(c,wm),n=rotStep(c,ymd(addDays(parse(wm),7)));return `<li data-k="chores" data-id="${esc(c.id)}"><div class="tx"><span>${esc(c.title)}</span><div class="m">${WDL[+c.wd]||''} · diese Woche: <b>${esc(s?s.who:'')}</b>${s&&s.t&&s.t!==c.title?' · '+esc(s.t):''}</div><div class="m">nächste Woche: ${esc(n?n.who:'')}${n&&n.t&&n.t!==c.title?' · '+esc(n.t):''}</div></div><button class="sm" data-a="x" aria-label="Löschen">✕</button></li>`}).join('')||'<li class="empty">Noch keine Rotationen.</li>';
+ $('taskScope').textContent=iam?'für '+iam+' und gemeinsame':'';
+ $('tasks').innerHTML=(!iam?[]:S.tasks.filter(t=>!t.done&&mine(t))).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>taskLi(t,false)).join('')||(iam?'<li class="empty">Keine offenen Aufgaben.</li>':'<li class="empty">Tippe oben auf deinen Namen.</li>');
+ $('chores').innerHTML=S.chores.filter(c=>!iam||isParent()||(c.rot||[]).some(r=>mineW(r.who))).map(c=>{const s=rotStep(c,wm),n=rotStep(c,ymd(addDays(parse(wm),7)));return `<li data-k="chores" data-id="${esc(c.id)}"><div class="tx"><span>${esc(c.title)}</span><div class="m">${WDL[+c.wd]||''} · diese Woche: <b>${esc(s?s.who:'')}</b>${s&&s.t&&s.t!==c.title?' · '+esc(s.t):''}</div><div class="m">nächste Woche: ${esc(n?n.who:'')}${n&&n.t&&n.t!==c.title?' · '+esc(n.t):''}</div></div><button class="sm" data-a="x" aria-label="Löschen">✕</button></li>`}).join('')||'<li class="empty">Noch keine Rotationen.</li>';
  $('meds').innerHTML=S.meds.slice().sort((a,b)=>(a.exp||'0')<(b.exp||'0')?-1:1).map(m=>{const s=medState(m);return `<li data-k="meds" data-id="${esc(m.id)}"><div class="tx"><span>${esc(m.name)}</span><div class="m">${s.due?`<span class="${s.late?'late':''}">${s.lbl}</span>`:s.lbl}</div></div>${m.exp?'':`<input type="month" data-a="exp" aria-label="Haltbar bis" class="fld" style="max-width:10em;flex:0 0 auto">`}<button class="sm" data-a="x">entsorgt</button></li>`}).join('')||'<li class="empty">Noch nichts eingetragen.</li>';
 
+ $('medBox').hidden=!isParent();
  renderBonus();
 
  // Privat
@@ -592,7 +596,13 @@ document.addEventListener('change',e=>{
  if(t.dataset.a==='exp'&&t.value){const li=t.closest('[data-k]');const o=get('meds',li.dataset.id);if(o)put('meds',{...o,exp:t.value})}
  if(t.dataset.day){const v=t.value.trim(),m=get('meals',t.dataset.day);if(v!==(m?m.dish:''))put('meals',{id:t.dataset.day,dish:v})}
 });
-$('who').addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(!c)return;iam=c.dataset.n;confirmNew=false;try{localStorage.setItem('fb_iam',iam)}catch(x){}render()});
+function setIam(n){iam=n;confirmNew=false;try{localStorage.setItem('fb_iam',iam)}catch(x){}render()}
+$('who').addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(c)setIam(c.dataset.n)});
+$('hero').addEventListener('click',e=>{const c=e.target.closest('[data-pick]');if(c)setIam(c.dataset.pick)});
+// Familien-iPad: nach 3 Minuten ohne Bedienung zurück zur Namenswahl
+let shared=(()=>{try{return localStorage.getItem('fb_shared')==='1'}catch(e){return false}})(),idle=0;
+const poke=()=>{clearTimeout(idle);if(shared&&iam)idle=setTimeout(()=>{setIam('');location.hash='#heute'},180000)};
+['pointerdown','keydown','scroll'].forEach(x=>addEventListener(x,poke,{passive:true,capture:true}));poke();
 $('tR').addEventListener('change',()=>{$('tW').hidden=$('tR').value!=='wd'});
 $('recQ').addEventListener('input',render);
 
@@ -619,8 +629,8 @@ $('bT').addEventListener('change',()=>put('config',{id:'bring',text:$('bT').valu
 $('bClear').onclick=()=>{$('bT').value='';put('config',{id:'bring',text:''})};
 $('bCopy').onclick=async()=>{const v=$('bT').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).join('\n');if(!v){toast('Der Zettel ist leer');return}
  try{await navigator.clipboard.writeText(v);toast('Kopiert. Jetzt in Bring! einfügen')}catch(e){$('bT').select();toast('Kopieren ging nicht. Der Text ist markiert')}};
-$('setBtn').onclick=()=>{const f=cfg('family');$('famIn').value=fam().filter(n=>n!=='Alle').join(', ');$('famKids').value=(f.kids||[]).join(', ');$('famMin').value=(f.minutes||[]).join(', ');$('dlg').showModal();pickCals()};
-$('dlg').addEventListener('close',()=>{if($('dlg').returnValue==='ok'){put('config',{id:'family',names:list($('famIn').value),kids:list($('famKids').value),minutes:list($('famMin').value)});saveCals()}});
+$('setBtn').onclick=()=>{const f=cfg('family');$('famIn').value=fam().filter(n=>n!=='Alle').join(', ');$('famKids').value=(f.kids||[]).join(', ');$('famMin').value=(f.minutes||[]).join(', ');$('famShared').checked=shared;$('dlg').showModal();pickCals()};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue==='ok'){put('config',{id:'family',names:list($('famIn').value),kids:list($('famKids').value),minutes:list($('famMin').value)});saveCals()}shared=$('famShared').checked;try{localStorage.setItem('fb_shared',shared?'1':'0')}catch(x){}poke();render()});
 
 // ---------- Laden ----------
 KINDS.forEach(k=>S[k]=local(k));S.priv=local('priv');render();
