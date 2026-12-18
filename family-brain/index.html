@@ -97,6 +97,17 @@ dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 .stx{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:0 0 auto}.stx .fld{max-width:10.5em;min-height:40px;padding:4px 8px}
 .hint{background:var(--hots);color:var(--hot);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}.hint.y{background:var(--sun);color:var(--sunk)}
 #stF .sm.tag{min-height:40px}
+.seg button.on.fehlt{background:var(--hots);border-color:transparent;color:var(--hot);font-weight:700}
+#medBox{grid-column:1/-1}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.mstats button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 4px;min-height:64px;color:var(--mute);font-size:13px}
+.mstats button b{display:block;font-size:26px;font-weight:800;line-height:1.1;color:var(--ink)}
+.mstats button.hot b{color:var(--hot)}
+.mstats button.on{border:2px solid var(--red);background:var(--card)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--ok);align-self:flex-start;margin-top:8px}.dot.w{background:#e8c66a}.dot.r{background:var(--hot)}
+.mx{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mx .fld{min-height:40px;padding:4px 8px;max-width:11em}
+.medit{flex:1 1 100%}.medit .add{margin-top:6px}
 .big{font-size:34px;font-weight:800;line-height:1.1}
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red)}
@@ -189,9 +200,16 @@ details.ck ul{margin:4px 0;padding-left:20px}
    <section class="box"><h2>Putz-Mission <small>wechselt jede Woche</small></h2><ul class="l" id="chores"></ul>
     <details class="ck"><summary>Neue Rotation anlegen</summary>
     <form class="add" id="choreForm"><input type="text" id="cT" placeholder="z. B. Treppe saugen" required><select id="cW" aria-label="Wochentag"></select><input type="text" id="cP" placeholder="Reihenfolge, z. B. Hanna, Oskar"><button class="btn">Dazu</button></form></details></section>
-   <section class="box" id="medBox"><h2>Hausapotheke</h2><ul class="l" id="meds"></ul>
-    <form class="add" id="medForm"><input type="text" id="mT" placeholder="Medikament" required><input type="month" id="mD" aria-label="Haltbar bis"><button class="btn">Dazu</button></form>
-    <p class="note">Ab 30 Tagen vor Ablauf erscheint eine Erinnerung unter „Heute“. Fehlt das Datum, erinnert die App daran.</p></section>
+   <section class="box" id="medBox"><h2>Hausapotheke</h2>
+    <input class="fld" id="medQ" type="search" placeholder="Was habt ihr gegen … ? z. B. Kopfschmerzen" aria-label="In der Hausapotheke suchen" style="width:100%">
+    <div class="pills" id="medSym" style="margin-top:8px"></div>
+    <div class="mstats" id="medStats"></div>
+    <div id="medHint"></div>
+    <ul class="l" id="meds"></ul>
+    <details class="ck"><summary>Etwas in die Hausapotheke legen</summary>
+    <form class="add" id="medForm"><input type="text" id="mT" placeholder="Name, z. B. Ibuprofen 400" required><input type="text" id="mU" placeholder="Hilft bei, z. B. Fieber, Kopfschmerzen"><input type="text" id="mO" list="medPlaces" placeholder="Wo? z. B. Bad-Schrank"><input type="month" id="mD" aria-label="Haltbar bis"><button class="btn">Dazu</button></form></details>
+    <datalist id="medPlaces"><option value="Bad-Schrank"><option value="Küche"><option value="Erste-Hilfe-Kasten"><option value="Kühlschrank"><option value="Auto"><option value="Reiseapotheke"></datalist>
+    <p class="note">„Hilft bei“ füllt die App bei bekannten Mitteln selbst vor. Bitte prüfen, die Angaben ersetzen nicht die Packungsbeilage. Dosierung und Altersgrenzen für Kinder immer dort nachlesen. Abgelaufenes, „Wenig“, „Leer“ und „Fehlt“ kommen automatisch auf den Einkaufszettel. Ab 30 Tagen vor Ablauf erinnert „Heute“.</p></section>
   </div>
  </div>
 
@@ -456,6 +474,41 @@ function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[]
  const cur=$('bT').value.trim();const have=new Set(cur.split('\n').map(stKey));const add=need.filter(l=>!have.has(stKey(l)));
  const t=[cur,...add].filter(Boolean).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});
  const skip=all.length-need.length;toast((add.length?add.length+' Zutaten auf dem Zettel':'Nichts Neues auf dem Zettel')+(skip?' · '+skip+' schon im Vorrat':''))}
+// ---------- Hausapotheke ----------
+const SYM=['Kopfschmerzen','Fieber','Schmerzen','Schnupfen','Husten','Halsschmerzen','Durchfall','Übelkeit','Wunden','Insektenstich','Sonnenbrand','Allergie','Prellung'];
+const MEDK=[[/ibu|nurofen|dolormin|aspirin|ass\b|thomapyrin/,'Schmerzen, Kopfschmerzen, Fieber'],[/paracetamol|ben-u-ron|benuron/,'Fieber, Schmerzen, Kopfschmerzen'],[/fieberthermometer|thermometer/,'Fieber'],
+ [/nasenspray|nasentropfen|xylometazolin|olynth|nasic|otriven|meerwasser/,'Schnupfen'],[/husten|ambroxol|mucosolvan|prospan|acc\b|bronchicum|thymian/,'Husten'],[/hals|dobendan|neo-angin|lemocin|salbei/,'Halsschmerzen'],
+ [/loperamid|imodium|elotrans|perenterol|oralpädon/,'Durchfall'],[/vomex|vomacur|reisetabl|superpep/,'Übelkeit'],[/pflaster|bepanthen|wund|octenisept|betaisodona|kompresse|verband|mullbinde/,'Wunden'],
+ [/fenistil|soventol|azaron|stichheiler|bite away/,'Insektenstich, Juckreiz'],[/after.?sun|panthenol|sonnenbrand/,'Sonnenbrand'],[/cetirizin|loratadin|desloratadin|allergie|lorano/,'Allergie'],
+ [/voltaren|diclo|arnika|arnica|kühlpack|kaltkompresse|traumeel|sportgel/,'Prellung, Schmerzen'],[/zecken/,'Zecken'],[/globuli|homöo/,'']];
+const medGuess=n=>{const x=n.toLowerCase();const h=MEDK.find(([r])=>r.test(x));return h?h[1]:''};
+const MST={da:'Da',wenig:'Wenig',leer:'Leer',fehlt:'Fehlt'};
+let medF='';
+function medInfo(m){const s=medState(m),st=m.st||'da';const miss=st==='leer'||st==='fehlt';
+ const att=!miss&&(s.due||st==='wenig');const late=!miss&&s.late;return{s,st,miss,att,late,gut:!miss&&!att}}
+function renderMeds(){
+ if(!isParent()){$('meds').innerHTML='';return}
+ const q=norm($('medQ').value);
+ $('medSym').innerHTML=SYM.map(x=>`<button class="sm${q===norm(x)?' tag':''}" data-sym="${esc(x)}">${esc(x)}</button>`).join('');
+ const all=S.meds.map(m=>({m,i:medInfo(m)}));
+ const F=[['acht','Achtung',x=>x.i.att,'hot'],['gut','Alles gut',x=>x.i.gut,''],['fehlt','Fehlt',x=>x.i.miss,''],['','Alle',()=>true,'']];
+ $('medStats').innerHTML=F.map(([k,l,f,c])=>`<button class="${c}${medF===k?' on':''}" data-medf="${k}"><b>${all.filter(f).length}</b>${l}</button>`).join('');
+ const lateN=all.filter(x=>x.i.late).length;
+ $('medHint').innerHTML=lateN?`<div class="hint">${lateN===1?'1 Sache gehört':lateN+' Sachen gehören'} aussortiert und ${lateN===1?'steht':'stehen'} automatisch auf dem Einkaufszettel.</div>`:'';
+ const fn=F.find(f=>f[0]===medF)[2];
+ const hit=x=>!q||norm([x.m.name,x.m.use,x.m.note].join(' ')).includes(q);
+ const ord=x=>x.i.late?0:x.i.att?1:x.i.miss?2:3;
+ const rows=all.filter(x=>fn(x)&&hit(x)).sort((a,b)=>ord(a)-ord(b)||((a.m.exp||'9')<(b.m.exp||'9')?-1:1));
+ const el=$('meds');if(el.contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return;
+ el.innerHTML=rows.map(({m,i})=>{const meta=[m.use?'hilft bei: '+m.use:'',m.place].filter(Boolean).map(esc).join(' · ');
+  return `<li data-mid="${esc(m.id)}"><span class="dot${i.late||i.miss?' r':i.att?' w':''}" aria-hidden="true"></span><div class="tx"><span style="font-weight:700">${esc(m.name)}</span>${meta?`<div class="m">${meta}</div>`:''}<div class="m">${i.miss?'nicht im Haus':`<span class="${i.late?'late':''}" style="${i.s.due?'font-weight:700':''}">${m.exp?'Haltbar '+esc(i.s.lbl):'Haltbarkeit fehlt'}</span>`}</div>${m.note?`<div class="m">${esc(m.note)}</div>`:''}</div>
+  <div class="mx"><div class="seg">${Object.entries(MST).map(([k,l])=>`<button type="button" data-mst="${k}" class="${k}${i.st===k?' on':''}">${l}</button>`).join('')}</div><input type="month" class="fld" data-mexp value="${esc(m.exp||'')}" aria-label="Haltbar bis">${i.late?'<button class="btn y" type="button" data-mout>Aussortiert</button>':''}</div>
+  <details class="ck medit"><summary>Bearbeiten</summary><div class="add"><input class="fld" data-mf="use" value="${esc(m.use||'')}" placeholder="Hilft bei"><input class="fld" data-mf="place" list="medPlaces" value="${esc(m.place||'')}" placeholder="Wo?"><input class="fld" data-mf="note" value="${esc(m.note||'')}" placeholder="Notiz, z. B. nach Anbruch 6 Monate"><button class="sm" type="button" data-mdel>Löschen</button></div></details></li>`}).join('')
+  ||`<li class="empty">${S.meds.length?(q?'Dagegen habt ihr laut Liste nichts. Ab auf den Zettel?':'Hier ist gerade nichts.'):'Noch nichts eingetragen.'}</li>`;
+ // Abgelaufenes automatisch auf den Zettel
+ for(const {m,i} of all)if(i.late&&m.zettel!==m.exp){bringAdd(m.name);put('meds',{...m,zettel:m.exp})}
+}
+function setMed(id,st){const o=get('meds',id);if(!o)return;put('meds',{...o,st});if(st!=='da'&&bringAdd(o.name))toast(o.name+' steht auf dem Einkaufszettel')}
 // ---------- Vorrat ----------
 const PL={kuehl:'Kühlschrank',tk:'Gefrierschrank',vorrat:'Vorratsschrank',haus:'Haushalt'};
 const STL={da:'Da',wenig:'Wenig',leer:'Leer'};
@@ -477,7 +530,9 @@ function stState(s){const out={};if(s.exp){const d=dDiff(s.exp,TODAY);if(d<0)out
 function bringAdd(name){const cur=$('bT').value.trim();const lines=cur?cur.split('\n'):[];if(lines.some(l=>stKey(l)===stKey(name)))return false;const t=[...lines,name].join('\n');$('bT').value=t;put('config',{id:'bring',text:t});return true}
 function setSt(id,st){const o=get('stock',id);if(!o)return;put('stock',{...o,st,chk:TODAY});if(st!=='da'&&bringAdd(o.name))toast(o.name+' steht auf dem Einkaufszettel')}
 function bought(){const lines=$('bT').value.split(/[,\n]/).map(cleanName).filter(Boolean);if(!lines.length){toast('Der Zettel ist leer');return}
- const seen=new Set();let n=0;for(const name of lines){const k=stKey(name);if(seen.has(k))continue;seen.add(k);const o=findStock(name);
+ const seen=new Set();let n=0;for(const name of lines){const k=stKey(name);if(seen.has(k))continue;seen.add(k);
+  const md=S.meds.find(x=>stKey(x.name)===k);if(md){put('meds',{...md,st:'da',exp:md.st==='da'&&!medState(md).late?md.exp:'',zettel:''});n++;continue}
+  const o=findStock(name);
   put('stock',o?{...o,st:'da',chk:TODAY,bought:TODAY}:{name:name.charAt(0).toUpperCase()+name.slice(1),place:guessPlace(name),st:'da',chk:TODAY,bought:TODAY});n++}
  $('bT').value='';put('config',{id:'bring',text:''});toast(n+' Sachen im Vorrat. Haltbarkeit bei Frischem gern nachtragen');stF='neu';location.hash='#essen'}
 let stF='',cook=null;
@@ -579,7 +634,7 @@ function render(){
  if(!$('tW').children.length)$('tW').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" value="${i}">${WD[i]}</label>`).join('');
 
  const due=!iam?[]:S.tasks.filter(t=>!t.done&&t.due&&t.due<=TODAY&&mine(t)).sort((a,b)=>a.due<b.due?-1:1);
- const medDue=!isParent()?[]:S.meds.filter(m=>medState(m).due);
+ const medDue=!isParent()?[]:S.meds.filter(m=>m.st!=='fehlt'&&m.st!=='leer'&&medState(m).due);
  const stDue=!isParent()?[]:S.stock.filter(s=>{const e=stState(s).exp;return s.st!=='leer'&&e&&(e.soon||e.late)});
  const stStale=!isParent()?0:S.stock.filter(s=>stState(s).stale).length;
  const late=due.filter(t=>t.due<TODAY).length+medDue.filter(m=>medState(m).late).length;
@@ -634,7 +689,7 @@ function render(){
  $('taskScope').textContent=iam?'für '+iam+' und gemeinsame':'';
  $('tasks').innerHTML=(!iam?[]:S.tasks.filter(t=>!t.done&&mine(t))).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>taskLi(t,false)).join('')||(iam?'<li class="empty">Keine offenen Aufgaben.</li>':'<li class="empty">Tippe oben auf deinen Namen.</li>');
  $('chores').innerHTML=S.chores.filter(c=>!iam||isParent()||(c.rot||[]).some(r=>mineW(r.who))).map(c=>{const s=rotStep(c,wm),n=rotStep(c,ymd(addDays(parse(wm),7)));return `<li data-k="chores" data-id="${esc(c.id)}"><div class="tx"><span>${esc(c.title)}</span><div class="m">${WDL[+c.wd]||''} · diese Woche: <b>${esc(s?s.who:'')}</b>${s&&s.t&&s.t!==c.title?' · '+esc(s.t):''}</div><div class="m">nächste Woche: ${esc(n?n.who:'')}${n&&n.t&&n.t!==c.title?' · '+esc(n.t):''}</div></div><button class="sm" data-a="x" aria-label="Löschen">✕</button></li>`}).join('')||'<li class="empty">Noch keine Rotationen.</li>';
- $('meds').innerHTML=S.meds.slice().sort((a,b)=>(a.exp||'0')<(b.exp||'0')?-1:1).map(m=>{const s=medState(m);return `<li data-k="meds" data-id="${esc(m.id)}"><div class="tx"><span>${esc(m.name)}</span><div class="m">${s.due?`<span class="${s.late?'late':''}">${s.lbl}</span>`:s.lbl}</div></div>${m.exp?'':`<input type="month" data-a="exp" aria-label="Haltbar bis" class="fld" style="max-width:10em;flex:0 0 auto">`}<button class="sm" data-a="x">entsorgt</button></li>`}).join('')||'<li class="empty">Noch nichts eingetragen.</li>';
+ renderMeds();
 
  $('medBox').hidden=!isParent();
  renderStock();
@@ -686,7 +741,18 @@ onForm('taskForm',()=>{const rep=$('tR').value,days=[...$('tW').querySelectorAll
  let due=$('tD').value||TODAY;if(rep==='wd'&&!days.includes(parse(due).getDay())){let d=parse(due);while(!days.includes(d.getDay()))d=addDays(d,1);due=ymd(d)}
  put('tasks',{title:$('tT').value.trim(),due,rep,days:rep==='wd'?days:[],who:$('tP').value,done:false})});
 onForm('choreForm',()=>{const ppl=list($('cP').value);const p=ppl.length?ppl:kids();put('chores',{title:$('cT').value.trim(),wd:+$('cW').value,rot:p.map(w=>({t:$('cT').value.trim(),who:w})),base:monday(TODAY)})});
-onForm('medForm',()=>put('meds',{name:$('mT').value.trim(),exp:$('mD').value}));
+onForm('medForm',()=>put('meds',{name:$('mT').value.trim(),use:$('mU').value.trim()||medGuess($('mT').value),place:$('mO').value.trim(),exp:$('mD').value,st:'da'}));
+$('mT').addEventListener('change',()=>{if(!$('mU').value)$('mU').value=medGuess($('mT').value)});
+$('medQ').addEventListener('input',renderMeds);
+document.addEventListener('click',e=>{
+ const y=e.target.closest('[data-sym]');if(y){const v=y.dataset.sym;$('medQ').value=norm($('medQ').value)===norm(v)?'':v;medF='';renderMeds();return}
+ const f=e.target.closest('[data-medf]');if(f){medF=f.dataset.medf;renderMeds();return}
+ const b=e.target.closest('[data-mst],[data-mout],[data-mdel]');if(!b)return;const li=b.closest('[data-mid]');const o=li&&get('meds',li.dataset.mid);if(!o)return;
+ if(b.hasAttribute('data-mst'))setMed(o.id,b.dataset.mst);
+ else if(b.hasAttribute('data-mout')){put('meds',{...o,st:'fehlt',exp:''});bringAdd(o.name);toast(o.name+' aussortiert und auf dem Zettel')}
+ else if(confirm(o.name+' aus der Hausapotheke löschen?'))del('meds',o.id)});
+document.addEventListener('change',e=>{const t=e.target,li=t.closest&&t.closest('[data-mid]');if(!li)return;const o=get('meds',li.dataset.mid);if(!o)return;
+ if(t.hasAttribute('data-mexp'))put('meds',{...o,exp:t.value,zettel:''});if(t.dataset.mf)put('meds',{...o,[t.dataset.mf]:t.value.trim()})});
 onForm('privForm',()=>put('priv',{title:$('pT').value.trim(),date:$('pD').value}));
 onForm('recForm',()=>put('recipes',{name:$('rN').value.trim(),time:$('rZ').value.trim(),ingr:$('rI').value.split('\n').map(x=>x.trim()).filter(Boolean),steps:$('rS').value.split('\n').map(x=>x.trim()).filter(Boolean),note:$('rH').value.trim()}));
 $('evForm').addEventListener('submit',async e=>{e.preventDefault();
