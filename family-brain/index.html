@@ -98,7 +98,24 @@ dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 .hint{background:var(--hots);color:var(--hot);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}.hint.y{background:var(--sun);color:var(--sunk)}
 #stF .sm.tag{min-height:40px}
 .seg button.on.fehlt{background:var(--hots);border-color:transparent;color:var(--hot);font-weight:700}
+[hidden]{display:none!important}
 #medBox{grid-column:1/-1}
+.brief{padding:20px 20px 8px}
+.brief .bdate{color:var(--mute);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brief h2.bh{font-size:clamp(24px,3.4vw,34px);line-height:1.2;margin:6px 0 10px;display:block}
+.brief svg.terr{display:block;width:100%;height:auto;max-height:180px}
+.bacts{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 8px}
+.bact{padding:2px 16px 0 0}.bact+.bact{border-left:1px solid var(--line);padding-left:16px}
+.bact b{display:block;font-size:14px}.bact p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.blists{border-top:1px solid var(--line);margin-top:12px;padding-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px}
+.blists h3{color:var(--ink);font-size:16px;margin:0 0 8px}
+ol.bl{list-style:none;margin:0 0 14px;padding:0;counter-reset:n}
+ol.bl li{counter-increment:n;position:relative;padding:0 0 12px 28px}
+ol.bl li::before{content:counter(n);position:absolute;left:0;top:1px;color:var(--mute);opacity:.6;font-size:14px}
+ol.bl li b a,ol.bl li b{color:var(--ink);text-decoration:none}
+ol.bl li p{margin:2px 0 0;color:var(--mute);font-size:15px}
+ol.bl li p a{color:var(--mute);text-decoration:underline;text-underline-offset:2px}
+@media (max-width:640px){.bacts{grid-template-columns:1fr}.bact,.bact+.bact{border-left:0;padding:10px 0 0}.bact+.bact{border-top:1px solid var(--line);margin-top:10px}}
 .ings{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ing{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;min-height:36px;background:var(--card);color:var(--ink);text-align:left}
 .ing.da{background:var(--oks);border-color:transparent}.ing.wenig{background:var(--sun);border-color:transparent;color:var(--sunk)}
@@ -150,6 +167,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
 <main>
  <div class="view" id="v-heute">
   <div class="hero" id="hero"></div>
+  <section class="box brief" id="brief" hidden></section>
   <div class="grid">
    <section class="box"><h2>Heute fällig <small id="dueCount"></small></h2><ul class="l" id="dueList"></ul>
     <p class="note">Wiederkehrende Aufgaben springen beim Abhaken auf den nächsten Termin. „+1 Tag“ und „Wochenende“ verschieben, ohne zu löschen.</p></section>
@@ -630,6 +648,89 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-ingweek]')){ingAddMany(plDays(plWeek()).map(ingFor).filter(Boolean).flatMap(x=>x.lines))}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-ingneed'))return;const d=t.closest('[data-ingd]').dataset.ingd;const m=get('meals',d);if(m){t.blur();put('meals',{...m,need:t.value.trim()})}});
 $('bT').addEventListener('input',()=>{clearTimeout(renderIng.t);renderIng.t=setTimeout(renderIng,400)});
+// ---------- Morgen-Briefing ----------
+let bSel='',mails=null,mailMsg='',mailT=0;
+const brDay=()=>bSel||(new Date().getHours()>=17?ymd(addDays(parse(TODAY),1)):TODAY);
+const tmin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const hfmt=m=>Math.floor(m/60)+(m%60?':'+pad(m%60):'');
+async function loadMail(){if(!mcp||!isParent()||Date.now()-mailT<18e5)return;mailT=Date.now();
+ try{const r=await mcp.callTool('Gmail','search_threads',{query:'newer_than:4d -category:promotions -category:social (from:schule-sh.de OR subject:(Elternbrief OR Elternabend OR Klassenfahrt OR Wandertag OR Zeugnis OR Unterrichtsausfall OR Schulausfall))',pageSize:6,view:'THREAD_VIEW_SUMMARY'});
+  const p=r.payload;mails=(p&&Array.isArray(p.threads)?p.threads:[]).map(t=>{const m=(t.messages||[])[0]||{};const dn=(m.addressDisplayNames||[]).find(a=>a.emailAddress===m.sender);
+   return{sub:m.subject||'(ohne Betreff)',from:dn?dn.displayName:(m.sender||'').split('@')[0],date:(m.date||'').slice(0,10),url:/^https:\/\/mail\.google\.com\//.test(t.viewUrl||'')?t.viewUrl:''}});mailMsg=''}
+ catch(e){mails=null;const c=e&&e.code;mailMsg=c==='server_not_connected'?'Gmail ist nicht verbunden.':c==='needs_reauth'?'Gmail bitte neu verbinden.':'';}
+ render()}
+function bEvents(D){const tl=evOn(D).filter(e=>e.time);const sc=(isKid()||isParent())?schoolOn(D):[];
+ const out=tl.map(e=>{const a=tmin(e.time),b=e.end?Math.max(a+15,tmin(e.end)):a+60;return{a,b,t:e.title,who:e.who}});
+ if(isKid())for(const x of sc)out.push({a:tmin(x.from),b:tmin(x.to),t:'Schule',school:1});
+ return out.sort((x,y)=>x.a-y.a)}
+function terrain(ev,D){const W=840,X=m=>Math.max(0,Math.min(W,(m-360)/(16*60)*W));
+ const Y=x=>{let y=128;for(const e of ev){const c=(X(e.a)+X(e.b))/2,dur=(e.b-e.a)/60,h=Math.min(78,18+dur*14),sg=Math.max(26,(X(e.b)-X(e.a))/2.2);y-=h*Math.exp(-((x-c)**2)/(2*sg*sg))}return Math.max(26,y)};
+ let d='';for(let x=0;x<=W;x+=8)d+=(x?' L':'M')+x+' '+Y(x).toFixed(1);
+ let g=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+ for(const e of ev){const c=(X(e.a)+X(e.b))/2,r=Math.min(13,6+(e.b-e.a)/60*2.2);g+=`<circle cx="${c.toFixed(1)}" cy="${Y(c).toFixed(1)}" r="${r.toFixed(1)}" fill="${e.school?'var(--mute)':'var(--ink)'}"><title>${esc(hfmt(e.a)+' '+e.t)}</title></circle>`}
+ // freie Lücke für die Sonne
+ const busy=ev.map(e=>[Math.max(e.a,480),Math.min(e.b,1140)]).filter(x=>x[1]>x[0]).sort((a,b)=>a[0]-b[0]);let gap=[480,1140],best=null,cur=480;
+ for(const [a,b] of busy){if(a-cur>=120&&(!best||a-cur>best[1]-best[0]))best=[cur,a];cur=Math.max(cur,b)}if(1140-cur>=120&&(!best||1140-cur>best[1]-best[0]))best=[cur,1140];
+ if(best){const sx=X((best[0]+best[1])/2);g+=`<g transform="translate(${sx.toFixed(0)} 52)" stroke="var(--hot)" stroke-width="2" stroke-linecap="round" fill="none"><circle r="13"/><path d="M0 -21v-7M0 21v7M-21 0h-7M21 0h7M-15 -15l-5 -5M15 -15l5 -5M-15 15l-5 5M15 15l5 5"/></g>`}
+ if(ev.some(e=>e.b>=1200)){const mx=X(1260);g+=`<path transform="translate(${mx.toFixed(0)} 40)" d="M8 -12a13 13 0 1 0 0 24a10 10 0 1 1 0 -24z" fill="var(--ink)"/>`}
+ if(!ev.some(e=>e.b>840&&e.a<1080)&&(!best||X((best[0]+best[1])/2)<500))g+=`<g stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linecap="round" transform="translate(640 60)"><path d="M0 0q6 -6 12 0q6 -6 12 0"/><path d="M34 14q4 -4 8 0q4 -4 8 0"/><path d="M14 26q4 -4 8 0q4 -4 8 0"/></g>`;
+ if(holi(D)==='Silvester')g+=`<g stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" transform="translate(790 40)"><path d="M0 -14v-8M0 14v8M-14 0h-8M14 0h8M-10 -10l-6 -6M10 -10l6 -6M-10 10l-6 6M10 10l6 6"/></g>`;
+ return `<svg class="terr" viewBox="0 0 840 170" role="img" aria-label="Der Tag als Linie: ${ev.length?ev.length+' Termine':'keine Termine'}">${g}</svg>`}
+function bLi(title,href,text){return `<li><b>${href?`<a href="${esc(href)}">${esc(title)}</a>`:esc(title)}</b><p>${text}</p></li>`}
+function renderBrief(){
+ const el=$('brief');if(!iam){el.hidden=true;return}el.hidden=false;
+ const D=brDay(),D1=ymd(addDays(parse(D),1)),isT=D===TODAY,lbl=isT?'heute':'morgen',dt=parse(D),hd=holi(D);
+ const ev=bEvents(D),all=evOn(D).filter(e=>!e.time),hrs=ev.filter(e=>!e.school).reduce((a,e)=>a+(e.b-e.a)/60,0),nEv=ev.filter(e=>!e.school).length;
+ const kind=hrs>=5||nEv>=3?'heavy':nEv===0||(nEv===1&&hrs<=1)?'open':'normal';
+ const myT=S.tasks.filter(t=>!t.done&&t.due&&(isT?t.due<=D:t.due===D)&&mine(t));
+ const shop=myT.find(t=>/einkauf/i.test(t.title));const zl=zLines();
+ // Überschrift
+ const real=ev.filter(e=>!e.school),last=real.length?real[real.length-1]:null,first=real[0];let h;
+ if(hd&&kind!=='heavy')h=`${hd}${nEv?'':', kein Termin'}, ${iam}. ${nEv?'Ein paar feste Punkte, sonst Zeit füreinander.':'Ein Tag nur für euch.'}`;
+ else if(kind==='open'&&!nEv)h=shop?`Kein Termin ${lbl}, ${iam}: nur der Wocheneinkauf hat Gewicht.`:`Der ganze Tag ist frei, ${iam}. ${myT.length?'Zeit für das, was liegen geblieben ist.':'Nichts drängt.'}`;
+ else if(kind==='open')h=`Nur ${first.t} um ${hfmt(first.a)}, ${iam}, der Rest des Tages gehört euch.`;
+ else if(kind==='heavy')h=`Ein voller Tag, ${iam}: von ${hfmt(first.a)} bis ${hfmt(last.b)} Uhr reiht sich Termin an Termin.`;
+ else h=first.a<720&&last.b>=1020?`Termine morgens und abends, ${iam}, die Mitte ist frei.`:first.a>=720?`Der Vormittag ist frei, ${iam}, die Termine kommen ab ${hfmt(first.a)} Uhr.`:`Die Termine liegen am Vormittag, ${iam}, ab ${hfmt(last.b)} Uhr ist frei.`;
+ // Akte
+ const rng=[[0,720,'bis 12 Uhr'],[720,1020,'12 – 17 Uhr'],[1020,1440,'ab 17 Uhr']];
+ const m=get('meals',D),m1=get('meals',D1),ev1=evOn(D1).filter(e=>e.time);
+ const acts=rng.map(([a,b,l],i)=>{const inR=ev.filter(e=>e.a>=a&&e.a<b);let t=inR.length?inR.slice(0,3).map(e=>e.school?`Schule ${hfmt(e.a)}–${hfmt(e.b)}`:`${hfmt(e.a)} ${esc(e.t)}`).join(', ')+'.':'Kein Termin.';
+  if(i===0&&all.length)t+=' Ganztägig: '+all.map(e=>esc(e.title)).join(', ')+'.';
+  if(i===0&&!inR.length&&myT.length)t+=' Zeit für '+esc(myT[0].title)+(myT.length>1?' und '+(myT.length-1)+' weitere Aufgaben':'')+'.';
+  if(i===1&&!inR.length&&shop)t+=' Der Wocheneinkauf passt hier gut'+(zl.length?', der Zettel hat '+zl.length+' Zeilen':'')+'.';
+  if(i===2)t+=m&&m.dish?' Abendessen: '+esc(m.dish)+'.':' Das Abendessen ist noch offen.';
+  if(i===2&&ev1.length)t+=` ${isT?'Morgen':'Am Tag danach'} zuerst: ${esc(ev1[0].time)} ${esc(ev1[0].title)}.`;
+  return `<div class="bact"><b>${l}</b><p>${t}</p></div>`}).join('');
+ // Was ansteht
+ const need=[];
+ if(myT.length)need.push(bLi(myT.length===1?myT[0].title:'Deine Aufgaben '+lbl,'#zuhause',(myT.length===1?'':esc(myT.map(t=>t.title).join(' · '))+'. ')+(myT.some(t=>t.due<D)?'<span class="late">Etwas davon ist schon überfällig.</span> ':'')+'Im <a href="#heute">Family Brain</a> unter „Heute fällig“ zum Abhaken.'));
+ const kidLine=k=>{const mon=monday(D),wd=dt.getDay();const parts=[];
+  for(const d of dutiesFor(k,mon)){if(d.need||d.owner==='shared')continue;const es=dEntries(d,D,k);if(d.per==='day'?!es.length:!es.length)parts.push(d.n)}
+  for(const c of S.chores){if(c.id==='bad')continue;const st=rotStep(c,mon);if(st&&+c.wd===wd&&st.who===k)parts.push(st.t||c.title)}
+  const tk=S.tasks.filter(t=>!t.done&&t.due===D&&t.who===k).map(t=>t.title);return [...new Set([...tk,...parts])]};
+ if(isKid()){const l=kidLine(iam).filter(x=>!myT.some(t=>t.title===x));if(l.length)need.push(bLi('Deine Pflichten','#bonus',esc(l.join(' · '))+'. Abhaken unter <a href="#bonus">Bonus</a>, danach nehmen Mama oder Papa sie ab.'))}
+ if(isParent()){for(const k of kids()){const l=kidLine(k);if(l.length)need.push(bLi(k+': '+l.slice(0,3).join(', ')+(l.length>3?' …':''),'#bonus',esc(l.join(' · '))+'.'))}
+  const pend=S.claims.filter(c=>c.st==='erledigt').length+S.duty.filter(e=>e.st==='erledigt').length;if(pend)need.push(bLi(pend===1?'1 Sache wartet auf Abnahme':pend+' Sachen warten auf Abnahme','#bonus','Die Kinder haben sie als fertig markiert, im Tab <a href="#bonus">Bonus</a>.'))}
+ if(!m||!m.dish||!m1||!m1.dish){const miss=[!m||!m.dish?(isT?'heute':'morgen'):'',!m1||!m1.dish?(isT?'morgen':'übermorgen'):''].filter(Boolean);need.push(bLi('Abendessen '+miss.join(' und ')+' noch offen','#essen','Der <a href="#essen">Wochenplan</a> hat dafür noch kein Gericht'+(ev1.length&&/kochen/i.test(ev1.map(e=>e.title).join(' '))?'':'')+'. Der Wochenvorschlag hilft mit einem Tipp.'))}
+ if(isParent()){const days=[D,D1,ymd(addDays(parse(D),2))].map(ingFor).filter(Boolean);const miss=days.flatMap(x=>x.lines.filter(l=>{const k=ingStat(l,zl);return k==='fehlt'||k==='wenig'}).map(l=>cleanName(l)));
+  const bookNo=days.filter(x=>!x.r&&x.book&&!x.lines.length).map(x=>x.m.dish.replace(/ \(.*$/,''));
+  if(miss.length||bookNo.length)need.push(bLi(miss.length?miss.length+' Zutaten für die nächsten Tage fehlen':'Zutaten aus dem Buch fehlen noch','#essen',(miss.length?esc([...new Set(miss)].slice(0,6).join(', '))+(miss.length>6?' …':'')+' stehen weder im Vorrat noch auf dem Zettel. ':'')+(bookNo.length?'Für '+esc(bookNo.join(', '))+' ist noch nicht eingetragen, was ihr kaufen müsst. ':'')+'Mehr unter <a href="#essen">Zutaten pro Rezept</a>.'))
+  const soon=S.stock.filter(x=>{const e=stState(x).exp;return x.st!=='leer'&&e&&(e.soon||e.late)});if(soon.length)need.push(bLi('Bald verbrauchen: '+soon.slice(0,3).map(x=>x.name).join(', '),'#essen','Laut <a href="#essen">Vorrat</a> läuft das in den nächsten Tagen ab.'));
+  const md=S.meds.filter(x=>x.st!=='fehlt'&&x.st!=='leer'&&medState(x).late);if(md.length)need.push(bLi('Abgelaufen in der Hausapotheke','#zuhause',esc(md.map(x=>x.name).join(', '))+', steht in der <a href="#zuhause">Hausapotheke</a> und schon auf dem Zettel.'))}
+ const hd1=holi(D1);if(hd1||ev1.length)need.push(bLi(isT?'Morgen':'Übermorgen'+'' ,'#kalender',(hd1?esc(hd1)+'. ':'')+(ev1.length?esc(ev1.slice(0,3).map(e=>e.time+' '+e.title).join(', '))+' laut <a href="#kalender">Kalender</a>.':'')));
+ // Schon erledigt
+ const done=[];const nx=ymd(addDays(parse(monday(D)),7));const nxM=[...Array(7)].filter((_,i)=>{const x=get('meals',ymd(addDays(parse(nx),i)));return x&&x.dish}).length;
+ if(nxM===7)done.push(bLi('Der Speiseplan für nächste Woche steht','#essen','Alle sieben Tage ab '+fmt(nx)+' sind im <a href="#essen">Wochenplan</a> eingetragen.'));
+ const okW=S.duty.filter(e=>e.st==='ok'&&monday(e.p)===monday(D)&&(isParent()||e.who===iam)).length;if(okW)done.push(bLi(okW===1?'1 Pflicht diese Woche abgenommen':okW+' Pflichten diese Woche abgenommen','#bonus',isParent()?'Abgehakt und von euch bestätigt, im Tab <a href="#bonus">Bonus</a>.':'Abgehakt und bestätigt. Gut gemacht.'));
+ const paid=S.claims.filter(c=>c.st==='abgenommen'&&c.d>=ymd(addDays(parse(D),-3))&&(isParent()||c.who===iam)).length;if(paid)done.push(bLi(paid===1?'1 Bonusaufgabe abgenommen':paid+' Bonusaufgaben abgenommen','#bonus','In den letzten Tagen, siehe <a href="#bonus">Bonus</a>.'));
+ // Schulpost
+ let post='';if(isParent()){if(mails&&mails.length)post=`<div><h3>Mails aus der Schule</h3><ol class="bl">${mails.map(x=>bLi(x.sub,x.url,`Von ${esc(x.from)}${x.date?' am '+esc(fmt(x.date)):''}${x.url?', <a href="'+esc(x.url)+'" target="_blank" rel="noopener">in Gmail</a>':''}.`)).join('')}</ol></div>`;else if(mailMsg)post=`<div><h3>Mails aus der Schule</h3><p class="m">${esc(mailMsg)}</p></div>`}
+ el.innerHTML=`<div class="bdate"><span>${WDL[dt.getDay()]} · ${dt.getDate()}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][dt.getMonth()]} ${dt.getFullYear()}${hd?' · '+esc(hd):''}</span><span class="pills"><button class="sm${isT?' tag':''}" data-bday="${TODAY}">Heute</button><button class="sm${!isT&&D===ymd(addDays(parse(TODAY),1))?' tag':''}" data-bday="${ymd(addDays(parse(TODAY),1))}">Morgen</button></span></div>
+  <h2 class="bh">${esc(h)}</h2>${terrain(ev,D)}<div class="bacts">${acts}</div>
+  <div class="blists"><div><h3>Was ansteht</h3>${need.length?`<ol class="bl">${need.join('')}</ol>`:'<p class="m">Nichts drängt '+lbl+'.</p>'}</div>${done.length?`<div><h3>Schon erledigt</h3><ol class="bl">${done.join('')}</ol></div>`:''}${post}</div>`;
+ if(isParent()&&mcp&&mails===null&&!mailMsg)loadMail();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bday]');if(b){bSel=b.dataset.bday;renderBrief()}});
 // ---------- Hausapotheke ----------
 const SYM=['Kopfschmerzen','Fieber','Schmerzen','Schnupfen','Husten','Halsschmerzen','Durchfall','Übelkeit','Wunden','Insektenstich','Sonnenbrand','Allergie','Prellung'];
 const MEDK=[[/ibu|nurofen|dolormin|aspirin|ass\b|thomapyrin/,'Schmerzen, Kopfschmerzen, Fieber'],[/paracetamol|ben-u-ron|benuron/,'Fieber, Schmerzen, Kopfschmerzen'],[/fieberthermometer|thermometer/,'Fieber'],
@@ -804,6 +905,7 @@ function render(){
  $('stats').innerHTML=[[all,'fällig heute','heute',late>0],[late,'überfällig','heute',late>0],[dutyOpen,'Pflicht offen','heute',false],isParent()?[abn,'zur Abnahme','bonus',abn>0]:[evToday.length,'Termine heute','kalender',false]]
   .map(([n,l,v,h])=>`<a class="stat${h?' hot':''}" href="#${v}"><b>${n}</b>${l}</a>`).join('');
  const sach=(n,a,b)=>n===1?'1 Sache '+a:n+' Sachen '+b;
+ $('hero').hidden=!!iam;renderBrief();
  if(!iam){$('hero').innerHTML=`<div><h2>Wer bist du?</h2><div class="who" style="margin-top:8px">${names.filter(n=>n!=='Alle').map(n=>`<button class="btn" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="m" style="margin-top:8px">Danach siehst du nur deine eigenen Aufgaben.</div></div>`}else
  $('hero').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#cddbf5"/><path d="M38 64c-8-2-10-16 0-20 0-12 16-16 22-8 8-8 24-2 22 10 10 4 8 18-2 20 0 10-14 14-20 6-8 6-22 2-22-8z" fill="#22386a"/><path d="M60 40v44M46 52c6 2 8 8 14 8M74 52c-6 2-8 8-14 8" stroke="#cddbf5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
  <div><h2>${iam?'Hallo '+esc(iam)+'! ':''}${all?(late?sach(late,'ist','sind')+' überfällig. Heute zuerst!':sach(all,'steht','stehen')+' heute an.'):'Alles erledigt. Schönen Tag!'}</h2>
