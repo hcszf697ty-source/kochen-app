@@ -514,10 +514,17 @@ function onBonus(e){
 }
 
 // ---------- Rezepte ----------
-const recBy=n=>S.recipes.find(r=>(r.name||'').toLowerCase()===String(n||'').trim().toLowerCase());
+const recBy=n=>{const k=x=>String(x||'').replace(/\([^)]*\)/g,'').trim().toLowerCase();const q=k(n);if(!q)return null;
+ return S.recipes.find(r=>k(r.name)===q)||S.recipes.find(r=>{const a=k(r.name);return a.length>3&&q.length>3&&(new RegExp('^'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(a)||new RegExp('^'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(q))})||null};
+const bookRef=n=>{const m=/^(.*)\(([A-Z]+ ?\d?) S\. (\d+)\)\s*$/.exec(String(n||''));if(!m)return null;const b=S.books.find(x=>x.short===m[2]);return{name:m[1].trim(),short:m[2],page:m[3],title:b?b.title:m[2],tag:b?b.tag:''}};
+const recBtn=n=>{const r=recBy(n);if(r)return `<button class="sm" type="button" data-rec="${esc(r.id)}">Rezept</button>`;const b=bookRef(n);return b?`<button class="sm" type="button" data-bookref="${esc(n)}">Buch S. ${esc(b.page)}</button>`:''};
+function showBook(n){const b=bookRef(n);if(!b)return;openRec=null;openBook=n;const m=S.meals.find(x=>x.dish===n);
+ $('rBody').innerHTML=`<h2>${esc(b.name)}</h2><p>Das Rezept steht im Kochbuch <b>${esc(b.title)}</b>${b.tag?' ('+esc(b.tag)+')':''} auf <b>Seite ${esc(b.page)}</b>.</p>${m&&m.need?`<h3>Deine Einkaufsnotiz</h3><ul>${String(m.need).split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'<p class="note">Die Zutaten aus dem Buch kannst du unter Essen → Zutaten pro Rezept für diesen Tag eintragen, dann landen sie auf dem Einkaufszettel.</p>'}`;
+ $('rToBring').hidden=true;$('rdlg').showModal()}
+let openBook=null;
 const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}`;
 let openRec=null;
-function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
+function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;openBook=null;$('rToBring').hidden=false;$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
 function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[];const need=all.filter(l=>!S.stock.some(s=>s.st==='da'&&usesIngr(s,l)));
  const cur=$('bT').value.trim();const have=new Set(cur.split('\n').map(stKey));const add=need.filter(l=>!have.has(stKey(l)));
  const t=[cur,...add].filter(Boolean).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});
@@ -595,7 +602,7 @@ function renderPlan(){
  if(!dr){$('plBody').innerHTML=`<p class="m">Die App schlägt für jeden Tag ein Gericht vor: aus euren eigenen Rezepten und den LowCarbBenni-Büchern, abwechselnd mit Thermomix, Heißluftfritteuse und Herd/Ofen. Was bald weg muss, kommt zuerst dran. An Tagen mit Abendterminen gibt es etwas Schnelles.</p><button class="btn" data-pl="go" style="width:100%">Woche vorschlagen</button>`}
  else{const el=$('plBody');if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   el.innerHTML=`<ul class="l pl">${days.map(d=>{const x=dr[d]||{};const dt=parse(d);
-   return `<li data-pd="${d}" class="${x.lock?'lock':''}"><div class="pday">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.${holi(d)?`<div class="tag" style="font-weight:600;margin-top:4px">${esc(holi(d))}</div>`:''}</div><div class="tx"><div class="dish">${x.dish?esc(x.dish):'<span class="m">frei · Reste oder auswärts</span>'}</div>${x.dish?`<div class="why">${esc(plWhy(x.dish,d))}</div>`:''}</div>
+   return `<li data-pd="${d}" class="${x.lock?'lock':''}"><div class="pday">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.${holi(d)?`<div class="tag" style="font-weight:600;margin-top:4px">${esc(holi(d))}</div>`:''}</div><div class="tx"><div class="dish">${x.dish?esc(x.dish):'<span class="m">frei · Reste oder auswärts</span>'}</div>${x.dish?`<div class="why">${esc(plWhy(x.dish,d))}</div>`:''}${x.dish?`<div style="margin-top:4px">${recBtn(x.dish)}</div>`:''}</div>
    <div class="acts"><button class="sm" data-pl="swap">Anderer</button><button class="sm${x.lock?' tag':''}" data-pl="lock">${x.lock?'Fest':'Behalten'}</button>${x.dish&&plPool().some(p=>p.dish===x.dish)?`<button class="sm" data-pl="nope" title="Nicht mehr vorschlagen">Mögen wir nicht</button>`:''}<button class="sm" data-pl="free">Frei</button><input class="fld" data-plin list="recList" placeholder="Selbst wählen …" aria-label="Gericht selbst wählen"></div></li>`}).join('')}</ul>
    <div class="pills" style="margin-top:10px"><button class="btn" data-pl="take">In den Wochenplan</button><button class="btn y" data-pl="shop">Einkaufszettel ergänzen</button><button class="sm" data-pl="all">Alles neu vorschlagen</button></div>
    ${plShop.books&&plShop.books.length?`<div class="hint y">Zutaten aus dem Buch ergänzen: ${esc(plShop.books.join(' · '))}</div>`:''}
@@ -638,7 +645,7 @@ function renderIng(){
  el.innerHTML=items.map(({d,m,r,book,lines})=>{const dt=parse(d);
   const chips=lines.map(l=>{const k=ingStat(l,zl);if(k in cnt)cnt[k]++;return `<button class="ing ${k}" ${k==='fehlt'||k==='wenig'?`data-ingadd="${esc(l)}" title="Auf den Einkaufszettel"`:'tabindex="-1"'}>${esc(l)}${k==='zettel'?' ✓':''}</button>`}).join('');
   const miss=lines.filter(l=>{const k=ingStat(l,zl);return k==='fehlt'||k==='wenig'});
-  return `<div class="ingd" data-ingd="${d}"><h3><span class="m" style="min-width:5.5em">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.</span><span>${esc(m.dish)}</span>${r?`<button class="sm" data-rec="${esc(r.id)}">Rezept</button>`:''}</h3>
+  return `<div class="ingd" data-ingd="${d}"><h3><span class="m" style="min-width:5.5em">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.</span><span>${esc(m.dish)}</span>${recBtn(m.dish)}</h3>
    ${r?'':`<div class="m" style="margin-top:4px">${book?'Zutaten stehen im Buch '+esc(book[1])+' auf Seite '+esc(book[2])+'.':'Kein Rezept hinterlegt.'} Was braucht ihr dafür?</div><input class="fld" data-ingneed value="${esc(m.need||'')}" placeholder="z. B. 400 g Lachs, 1 Zitrone, Spinat" style="width:100%;margin-top:6px">`}
    ${lines.length?`<div class="ings">${chips}</div>`:''}${miss.length>1?`<button class="sm" data-ingall style="margin-top:8px">${miss.length} fehlende auf den Zettel</button>`:''}</div>`}).join('')
   ||'<p class="empty">Für diese Woche steht noch nichts im Wochenplan. Oben „Woche vorschlagen“ und „In den Wochenplan“ tippen.</p>';
@@ -957,7 +964,7 @@ function render(){
  $('calState').textContent=gMsg;
  const tm=get('meals',TODAY),tr=tm&&recBy(tm.dish);
  const soonF=S.stock.filter(s=>{const e=stState(s).exp;return s.st!=='leer'&&e&&e.soon}).map(s=>s.name);
- $('todayMeal').innerHTML=(tm&&tm.dish?`<b style="color:var(--ink)">${esc(tm.dish)}</b> ${tr?`<button class="sm" data-rec="${esc(tr.id)}">Rezept</button>`:''} ${tm.cooked?'<span class="tag g">gekocht</span>':`<button class="sm" data-cook>Gekocht</button>`}`:'Noch nichts geplant. Im Tab Essen eintragen.')+(soonF.length?`<div class="m" style="margin-top:6px">Bald verbrauchen: ${esc(soonF.join(', '))}</div>`:'');
+ $('todayMeal').innerHTML=(tm&&tm.dish?`<b style="color:var(--ink)">${esc(tm.dish)}</b> ${recBtn(tm.dish)} ${tm.cooked?'<span class="tag g">gekocht</span>':`<button class="sm" data-cook>Gekocht</button>`}`:'Noch nichts geplant. Im Tab Essen eintragen.')+(soonF.length?`<div class="m" style="margin-top:6px">Bald verbrauchen: ${esc(soonF.join(', '))}</div>`:'');
  $('todayChore').innerHTML=S.chores.filter(c=>{const s=rotStep(c,wm);return s&&mineW(s.who)}).map(c=>{const s=rotStep(c,wm);return s?`<li><div class="tx"><span>${esc(s.t||c.title)}</span><div class="m">${WDL[+c.wd]||''} · <b>${esc(s.who)}</b></div></div></li>`:''}).join('')+(kids().length>1&&(!iam||isKid())?kids().filter(k=>k!==badWho(wm)&&mineW(k)).map(k=>`<li><div class="tx"><span>Spüler-Woche</span><div class="m">täglich · <b>${esc(k)}</b></div></div></li>`).join(''):'')||'<li class="empty">Diese Woche keine Putz-Mission für dich.</li>';
 
  // Kalender
@@ -970,7 +977,7 @@ function render(){
  // Essen
  const ms=parse(monday(TODAY)),mealsEl=$('meals');
  if(!mealsEl.contains(document.activeElement)){
-  mealsEl.innerHTML=[...Array(7)].map((_,i)=>{const d=ymd(addDays(ms,i)),m=get('meals',d),r=m&&recBy(m.dish);return `<label class="meal${d===TODAY?' today':''}"><span>${fmt(d)}</span><input data-day="${d}" list="recList" value="${esc(m?m.dish:'')}" placeholder="Gericht"><span>${r?`<button class="sm" type="button" data-rec="${esc(r.id)}">Rezept</button>`:''}</span></label>`}).join('')+`<datalist id="recList">${S.recipes.map(r=>`<option value="${esc(r.name)}">`).join('')}${bkAll().map(x=>`<option value="${esc(bkLabel(x))}">`).join('')}</datalist>`;
+  mealsEl.innerHTML=[...Array(7)].map((_,i)=>{const d=ymd(addDays(ms,i)),m=get('meals',d),r=m&&recBy(m.dish);return `<label class="meal${d===TODAY?' today':''}"><span>${fmt(d)}</span><input data-day="${d}" list="recList" value="${esc(m?m.dish:'')}" placeholder="Gericht"><span>${m?recBtn(m.dish):''}</span></label>`}).join('')+`<datalist id="recList">${S.recipes.map(r=>`<option value="${esc(r.name)}">`).join('')}${bkAll().map(x=>`<option value="${esc(bkLabel(x))}">`).join('')}</datalist>`;
  }
  const bt_=$('bT');if(document.activeElement!==bt_){bt_.value=cfg('bring').text||''}
  const q=$('recQ').value.trim().toLowerCase();
@@ -1007,6 +1014,7 @@ $('wPrev').onclick=()=>{wOff--;watchCals();render()};$('wNext').onclick=()=>{wOf
 // ---------- Aktionen ----------
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-rec]');if(r){showRec(r.dataset.rec);return}
+ const bk=e.target.closest('[data-bookref]');if(bk){showBook(bk.dataset.bookref);return}
  const tb=e.target.closest('[data-tob]');if(tb){toBring(tb.dataset.tob);return}
  const td=e.target.closest('[data-today]');if(td){const rr=get('recipes',td.dataset.today);if(rr){put('meals',{id:TODAY,dish:rr.name});toast(rr.name+' steht heute auf dem Plan')}return}
  const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
@@ -1070,7 +1078,7 @@ $('bClear').onclick=()=>{$('bT').value='';put('config',{id:'bring',text:''})};
 $('bCopy').onclick=async()=>{const v=$('bT').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).join('\n');if(!v){toast('Der Zettel ist leer');return}
  try{await navigator.clipboard.writeText(v);toast('Kopiert. Jetzt in Bring! einfügen')}catch(e){$('bT').select();toast('Kopieren ging nicht. Der Text ist markiert')}};
 $('bBought').onclick=bought;
-$('rCooked').onclick=()=>{const r=openRec&&get('recipes',openRec);if(!r)return;$('rdlg').close();openCook(r.name,r.ingr)};
+$('rCooked').onclick=()=>{if(openBook&&!openRec){const n=openBook;$('rdlg').close();openCook(n,[]);return}const r=openRec&&get('recipes',openRec);if(!r)return;$('rdlg').close();openCook(r.name,r.ingr)};
 $('sP').innerHTML=Object.entries(PL).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 $('sN').addEventListener('change',()=>{$('sP').value=guessPlace($('sN').value)});
 $('stQ').addEventListener('input',renderStock);
