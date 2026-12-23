@@ -220,6 +220,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
    <details class="ck"><summary>Etwas in den Vorrat legen</summary>
     <form class="add" id="stForm"><input type="text" id="sN" placeholder="z. B. Feta" required><select id="sP" aria-label="Wo?"></select><input type="date" id="sE" aria-label="Haltbar bis"><button class="btn">Dazu</button></form></details>
    <p class="note">Da, wenig, leer: Ein Tipp genügt. Nach dem Kochen fragt die App, was noch da ist. Was lange nicht bestätigt wurde, steht unter „Prüfen“.</p></section>
+  <section class="box" style="margin-top:16px"><h2>Geht immer ♥ <small>Familienlieblinge</small></h2><ul class="l" id="favs"></ul><p class="note">Mit ♥ im Rezept landet ein Gericht hier. Der Wochenvorschlag nimmt Lieblinge bevorzugt.</p></section>
   <section class="box" style="margin-top:16px"><h2>Rezepte <small id="recCount"></small></h2>
    <input class="fld" id="recQ" type="search" placeholder="Rezept suchen" aria-label="Rezept suchen" style="width:100%;margin-bottom:10px">
    <div id="recipes"></div>
@@ -279,7 +280,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
  <details class="note"><summary>Untis-Stundenplan der Kinder einbinden</summary>In WebUntis mit dem Zugang des Kindes anmelden → Profil → Freigaben → iCal-Link kopieren. In Google Kalender am Computer: „Weitere Kalender“ → + → „Per URL“ → Link einfügen. Danach erscheint er hier in der Liste. Google aktualisiert solche Abos nur alle paar Stunden; kurzfristige Vertretungen siehst du zuverlässig nur in Untis.</details>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="sm" value="cancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div>
 </form></dialog>
-<dialog id="rdlg"><div id="rBody"></div><form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn y" type="button" id="rToBring">Zutaten auf den Zettel</button><button class="btn y" type="button" id="rCooked">Gekocht</button><button class="btn">Schließen</button></form></dialog>
+<dialog id="rdlg"><div id="rBody"></div><form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="sm" type="button" id="rFav">♡ Geht immer</button><button class="btn y" type="button" id="rToBring">Zutaten auf den Zettel</button><button class="btn y" type="button" id="rCooked">Gekocht</button><button class="btn">Schließen</button></form></dialog>
 <dialog id="cdlg"><h2 id="cTitle">Gekocht</h2><p class="m" id="cSub">Was ist jetzt noch da?</p><ul class="l" id="cList"></ul>
  <form class="add" id="cAddF"><input type="text" id="cAdd" list="stNames" placeholder="Weiteres verbraucht …" aria-label="Weiteres verbraucht"><button class="sm">Dazu</button></form><datalist id="stNames"></datalist>
  <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn">Fertig</button></form></dialog>
@@ -520,11 +521,11 @@ const bookRef=n=>{const m=/^(.*)\(([A-Z]+ ?\d?) S\. (\d+)\)\s*$/.exec(String(n||
 const recBtn=n=>{const r=recBy(n);if(r)return `<button class="sm" type="button" data-rec="${esc(r.id)}">Rezept</button>`;const b=bookRef(n);return b?`<button class="sm" type="button" data-bookref="${esc(n)}">Buch S. ${esc(b.page)}</button>`:''};
 function showBook(n){const b=bookRef(n);if(!b)return;openRec=null;openBook=n;const m=S.meals.find(x=>x.dish===n);
  $('rBody').innerHTML=`<h2>${esc(b.name)}</h2><p>Das Rezept steht im Kochbuch <b>${esc(b.title)}</b>${b.tag?' ('+esc(b.tag)+')':''} auf <b>Seite ${esc(b.page)}</b>.</p>${m&&m.need?`<h3>Deine Einkaufsnotiz</h3><ul>${String(m.need).split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'<p class="note">Die Zutaten aus dem Buch kannst du unter Essen → Zutaten pro Rezept für diesen Tag eintragen, dann landen sie auf dem Einkaufszettel.</p>'}`;
- $('rToBring').hidden=true;$('rdlg').showModal()}
+ $('rToBring').hidden=true;favLbl();$('rdlg').showModal()}
 let openBook=null;
 const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}`;
 let openRec=null;
-function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;openBook=null;$('rToBring').hidden=false;$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
+function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;openBook=null;$('rToBring').hidden=false;setTimeout(favLbl);$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
 function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[];const need=all.filter(l=>!S.stock.some(s=>s.st==='da'&&usesIngr(s,l)));
  const cur=$('bT').value.trim();const have=new Set(cur.split('\n').map(stKey));const add=need.filter(l=>!have.has(stKey(l)));
  const t=[cur,...add].filter(Boolean).join('\n');$('bT').value=t;put('config',{id:'bring',text:t});
@@ -538,6 +539,13 @@ const PROT=/hähnchen|chicken|huhn|hühn|pute|lachs|thunfisch|garnel|kabeljau|fi
 const plCfg=()=>cfg('plan');
 const plPrefs=()=>{const c=plCfg();return{dev:c.dev||['TM','HF','HO'],meat:c.meat??'3',own:c.own!==false,books:c.books!==false,nope:c.nope||[],fav:c.fav||[]}};
 function savePlan(o){put('config',{...plCfg(),id:'plan',...o})}
+const favKey=n=>String(n||'').trim().toLowerCase();
+const isFav=n=>(plCfg().fav||[]).some(f=>favKey(f)===favKey(n));
+function toggleFav(n){const f=plCfg().fav||[];const on=isFav(n);savePlan({fav:on?f.filter(x=>favKey(x)!==favKey(n)):[...f,n]});toast(on?'Von „Geht immer“ genommen':'Auf „Geht immer“ gesetzt ♥');return !on}
+const favDish=()=>openRec?(get('recipes',openRec)||{}).name:openBook;
+const favLbl=()=>{const n=favDish();$('rFav').textContent=n&&isFav(n)?'♥ Geht immer':'♡ Geht immer'};
+function renderFavs(){const days=[...Array(14)].map((_,i)=>ymd(addDays(parse(TODAY),i)));
+ $('favs').innerHTML=(plCfg().fav||[]).slice().sort((a,b)=>a.localeCompare(b,'de')).map(n=>{const b=bookRef(n);return `<li><div class="tx"><span>${esc(b?b.name:n)}</span>${b?`<div class="m">${esc(b.short)} · Seite ${esc(b.page)}</div>`:''}</div>${recBtn(n)}<select class="fld" style="flex:0 1 9em" data-plan="${esc(n)}" aria-label="Einplanen"><option value="">Einplanen …</option>${days.map(d=>`<option value="${d}">${d===TODAY?'Heute':fmt(d)}</option>`).join('')}</select><button class="sm" data-unfav="${esc(n)}" aria-label="Von der Liste nehmen">✕</button></li>`}).join('')||'<li class="empty">Noch keine Lieblinge. Im Rezept auf ♡ tippen.</li>'}
 function devOf(r){const t=((r.time||'')+' '+(r.name||'')).toLowerCase();return /thermomix/.test(t)?'TM':/heißluft/.test(t)?'HF':'HO'}
 // Feiertage Schleswig-Holstein, dazu Heiligabend und Silvester
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
@@ -831,6 +839,9 @@ function openCook(dish,ingr){const ids=S.stock.filter(s=>s.st!=='leer'&&(ingr||[
  const m=get('meals',TODAY);if(m&&m.dish===dish&&!m.cooked)put('meals',{...m,cooked:true});
  $('cdlg').showModal();renderStock()}
 $('rToBring').onclick=()=>openRec&&toBring(openRec);
+$('rFav').onclick=()=>{const n=favDish();if(n){toggleFav(n);favLbl()}};
+$('favs').addEventListener('change',e=>{const t=e.target;if(!t.dataset.plan||!t.value)return;put('meals',{id:t.value,dish:t.dataset.plan});toast((bookRef(t.dataset.plan)||{name:t.dataset.plan}).name+' · '+(t.value===TODAY?'heute':fmt(t.value)));t.value=''});
+$('favs').addEventListener('click',e=>{const b=e.target.closest('[data-unfav]');if(b)toggleFav(b.dataset.unfav)});
 
 // ---------- Kochbuch-Register ----------
 let bkBook='',bkKind='',bkN=40;
@@ -984,9 +995,10 @@ function render(){
  const rs=S.recipes.filter(r=>!q||(r.name||'').toLowerCase().includes(q)||(r.ingr||[]).join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
  $('recCount').textContent=S.recipes.length?S.recipes.length+' gespeichert':'';
  const openIds=[...$('recipes').querySelectorAll('details[open]')].map(d=>d.dataset.id);
- $('recipes').innerHTML=rs.map(r=>`<details class="rec" data-id="${esc(r.id)}"${openIds.includes(r.id)?' open':''}><summary><span>${esc(r.name)}</span><span class="m">${esc(r.time||'')}</span></summary><div class="in">${recHtml(r).replace(/^<h2>.*?<\/h2>/,'')}<div class="pills" style="margin-top:8px"><button class="btn y" data-tob="${esc(r.id)}">Zutaten auf den Zettel</button><button class="sm" data-today="${esc(r.id)}">Heute kochen</button><button class="sm" data-k="recipes" data-id="${esc(r.id)}" data-a="x">Löschen</button></div></div></details>`).join('')||'<p class="empty">Noch keine Rezepte.</p>';
+ $('recipes').innerHTML=rs.map(r=>`<details class="rec" data-id="${esc(r.id)}"${openIds.includes(r.id)?' open':''}><summary><span>${esc(r.name)}</span><span class="m">${esc(r.time||'')}</span></summary><div class="in">${recHtml(r).replace(/^<h2>.*?<\/h2>/,'')}<div class="pills" style="margin-top:8px"><button class="btn y" data-tob="${esc(r.id)}">Zutaten auf den Zettel</button><button class="sm" data-today="${esc(r.id)}">Heute kochen</button><button class="sm" data-favr="${esc(r.name)}">${isFav(r.name)?'♥':'♡'} Geht immer</button><button class="sm" data-k="recipes" data-id="${esc(r.id)}" data-a="x">Löschen</button></div></div></details>`).join('')||'<p class="empty">Noch keine Rezepte.</p>';
 
  if(!$('bkList').contains(document.activeElement))renderBooks();
+ if(!($('favs').contains(document.activeElement)&&document.activeElement.tagName==='SELECT'))renderFavs();
  // Zuhause
  $('taskScope').textContent=iam?'für '+iam+' und gemeinsame':'';
  $('tasks').innerHTML=(!iam?[]:S.tasks.filter(t=>!t.done&&mine(t))).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(t=>taskLi(t,false)).join('')||(iam?'<li class="empty">Keine offenen Aufgaben.</li>':'<li class="empty">Tippe oben auf deinen Namen.</li>');
@@ -1014,6 +1026,7 @@ $('wPrev').onclick=()=>{wOff--;watchCals();render()};$('wNext').onclick=()=>{wOf
 // ---------- Aktionen ----------
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-rec]');if(r){showRec(r.dataset.rec);return}
+ const fr=e.target.closest('[data-favr]');if(fr){toggleFav(fr.dataset.favr);return}
  const bk=e.target.closest('[data-bookref]');if(bk){showBook(bk.dataset.bookref);return}
  const tb=e.target.closest('[data-tob]');if(tb){toBring(tb.dataset.tob);return}
  const td=e.target.closest('[data-today]');if(td){const rr=get('recipes',td.dataset.today);if(rr){put('meals',{id:TODAY,dish:rr.name});toast(rr.name+' steht heute auf dem Plan')}return}
