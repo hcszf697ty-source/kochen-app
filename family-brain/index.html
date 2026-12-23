@@ -225,7 +225,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
    <input class="fld" id="recQ" type="search" placeholder="Rezept suchen" aria-label="Rezept suchen" style="width:100%;margin-bottom:10px">
    <div id="recipes"></div>
    <details class="ck" style="margin-top:10px"><summary>Neues Rezept anlegen</summary>
-    <form class="add" id="recForm"><input type="text" id="rN" placeholder="Name des Gerichts" required><input type="text" id="rZ" placeholder="Zeit, z. B. 20 Min"><textarea id="rI" placeholder="Zutaten, eine pro Zeile"></textarea><textarea id="rS" placeholder="Zubereitung, ein Schritt pro Zeile"></textarea><input type="text" id="rH" placeholder="Hinweis, z. B. Fleisch optional"><button class="btn">Rezept speichern</button></form>
+    <form class="add" id="recForm"><input type="text" id="rN" placeholder="Name des Gerichts" required><input type="text" id="rZ" placeholder="Zeit, z. B. 20 Min"><textarea id="rI" placeholder="Zutaten, eine pro Zeile"></textarea><textarea id="rS" placeholder="Zubereitung, ein Schritt pro Zeile"></textarea><input type="text" id="rH" placeholder="Hinweis, z. B. Fleisch optional"><input type="text" id="rQ" placeholder="Quelle, z. B. Oma, Chefkoch-Link, Buch S. 12"><button class="btn">Rezept speichern</button></form>
    </details>
   </section>
  <section class="box"><h2>Kochbücher <small id="bkCount"></small></h2>
@@ -523,7 +523,7 @@ function showBook(n){const b=bookRef(n);if(!b)return;openRec=null;openBook=n;con
  $('rBody').innerHTML=`<h2>${esc(b.name)}</h2><p>Das Rezept steht im Kochbuch <b>${esc(b.title)}</b>${b.tag?' ('+esc(b.tag)+')':''} auf <b>Seite ${esc(b.page)}</b>.</p>${m&&m.need?`<h3>Deine Einkaufsnotiz</h3><ul>${String(m.need).split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'<p class="note">Die Zutaten aus dem Buch kannst du unter Essen → Zutaten pro Rezept für diesen Tag eintragen, dann landen sie auf dem Einkaufszettel.</p>'}`;
  $('rToBring').hidden=true;favLbl();$('rdlg').showModal()}
 let openBook=null;
-const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}`;
+const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}${r.src?`<p class="m">Quelle: ${esc(r.src)}</p>`:''}`;
 let openRec=null;
 function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;openBook=null;$('rToBring').hidden=false;setTimeout(favLbl);$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
 function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[];const need=all.filter(l=>!S.stock.some(s=>s.st==='da'&&usesIngr(s,l)));
@@ -545,7 +545,7 @@ function toggleFav(n){const f=plCfg().fav||[];const on=isFav(n);savePlan({fav:on
 const favDish=()=>openRec?(get('recipes',openRec)||{}).name:openBook;
 const favLbl=()=>{const n=favDish();$('rFav').textContent=n&&isFav(n)?'♥ Geht immer':'♡ Geht immer'};
 function renderFavs(){const days=[...Array(14)].map((_,i)=>ymd(addDays(parse(TODAY),i)));
- $('favs').innerHTML=(plCfg().fav||[]).slice().sort((a,b)=>a.localeCompare(b,'de')).map(n=>{const b=bookRef(n);return `<li><div class="tx"><span>${esc(b?b.name:n)}</span>${b?`<div class="m">${esc(b.short)} · Seite ${esc(b.page)}</div>`:''}</div>${recBtn(n)}<select class="fld" style="flex:0 1 9em" data-plan="${esc(n)}" aria-label="Einplanen"><option value="">Einplanen …</option>${days.map(d=>`<option value="${d}">${d===TODAY?'Heute':fmt(d)}</option>`).join('')}</select><button class="sm" data-unfav="${esc(n)}" aria-label="Von der Liste nehmen">✕</button></li>`}).join('')||'<li class="empty">Noch keine Lieblinge. Im Rezept auf ♡ tippen.</li>'}
+ $('favs').innerHTML=(plCfg().fav||[]).slice().sort((a,b)=>a.localeCompare(b,'de')).map(n=>{const b=bookRef(n);return `<li><div class="tx"><span>${esc(b?b.name:n)}</span><div class="m">Quelle: ${b?`Kochbuch <b>${esc(b.title)}</b>${b.tag?' ('+esc(b.tag)+')':''}, Seite ${esc(b.page)}`:(()=>{const r=recBy(n);return r&&r.src?esc(r.src):'unser Rezept hier im Family Brain (Essen → Rezepte)'})()}</div></div>${recBtn(n)}<select class="fld" style="flex:0 1 9em" data-plan="${esc(n)}" aria-label="Einplanen"><option value="">Einplanen …</option>${days.map(d=>`<option value="${d}">${d===TODAY?'Heute':fmt(d)}</option>`).join('')}</select><button class="sm" data-unfav="${esc(n)}" aria-label="Von der Liste nehmen">✕</button></li>`}).join('')||'<li class="empty">Noch keine Lieblinge. Im Rezept auf ♡ tippen.</li>'}
 function devOf(r){const t=((r.time||'')+' '+(r.name||'')).toLowerCase();return /thermomix/.test(t)?'TM':/heißluft/.test(t)?'HF':'HO'}
 // Feiertage Schleswig-Holstein, dazu Heiligabend und Silvester
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
@@ -1075,7 +1075,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const t=e.target,li=t.closest&&t.closest('[data-mid]');if(!li)return;const o=get('meds',li.dataset.mid);if(!o)return;
  if(t.hasAttribute('data-mexp'))put('meds',{...o,exp:t.value,zettel:''});if(t.dataset.mf)put('meds',{...o,[t.dataset.mf]:t.value.trim()})});
 onForm('privForm',()=>put('priv',{title:$('pT').value.trim(),date:$('pD').value}));
-onForm('recForm',()=>put('recipes',{name:$('rN').value.trim(),time:$('rZ').value.trim(),ingr:$('rI').value.split('\n').map(x=>x.trim()).filter(Boolean),steps:$('rS').value.split('\n').map(x=>x.trim()).filter(Boolean),note:$('rH').value.trim()}));
+onForm('recForm',()=>put('recipes',{name:$('rN').value.trim(),time:$('rZ').value.trim(),ingr:$('rI').value.split('\n').map(x=>x.trim()).filter(Boolean),steps:$('rS').value.split('\n').map(x=>x.trim()).filter(Boolean),note:$('rH').value.trim(),src:$('rQ').value.trim()}));
 $('evForm').addEventListener('submit',async e=>{e.preventDefault();
  const t=$('evT').value.trim(),d=$('evD').value,h=$('evH').value,who=$('evP').value,cal=$('evC').value;
  if(!cal||!mcp){put('events',{title:t,date:d,time:h,who});e.target.reset();return}
