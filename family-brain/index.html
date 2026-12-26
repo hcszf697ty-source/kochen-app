@@ -523,7 +523,9 @@ function showBook(n){const b=bookRef(n);if(!b)return;openRec=null;openBook=n;con
  $('rBody').innerHTML=`<h2>${esc(b.name)}</h2><p>Das Rezept steht im Kochbuch <b>${esc(b.title)}</b>${b.tag?' ('+esc(b.tag)+')':''} auf <b>Seite ${esc(b.page)}</b>.</p>${m&&m.need?`<h3>Deine Einkaufsnotiz</h3><ul>${String(m.need).split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'<p class="note">Die Zutaten aus dem Buch kannst du unter Essen → Zutaten pro Rezept für diesen Tag eintragen, dann landen sie auf dem Einkaufszettel.</p>'}`;
  $('rToBring').hidden=true;favLbl();$('rdlg').showModal()}
 let openBook=null;
-const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}${r.src?`<p class="m">Quelle: ${esc(r.src)}</p>`:''}`;
+const vegTxt=x=>vegOn(TODAY)?String(x).replace(/Aufschnitt/g,'vegetarischer Aufschnitt oder Käse'):x;
+const recNote=n=>vegOn(TODAY)&&/^Fleisch optional/i.test(n||'')?'':n;
+const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(vegTxt(x))+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${recNote(r.note)?`<p class="note">${esc(vegTxt(r.note))}</p>`:''}${r.src?`<p class="m">Quelle: ${esc(r.src)}</p>`:''}`;
 let openRec=null;
 function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;openBook=null;$('rToBring').hidden=false;setTimeout(favLbl);$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
 function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[];const need=all.filter(l=>!S.stock.some(s=>s.st==='da'&&usesIngr(s,l)));
@@ -533,12 +535,16 @@ function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[]
 // ---------- Wochenvorschlag ----------
 const DEV={TM:'Thermomix',HF:'Heißluftfritteuse',HO:'Herd/Ofen'};
 const MEAT=/hähnchen|chicken|huhn|hühn|pute|lachs|thunfisch|garnel|kabeljau|fisch|hack|frikadell|bifteki|cevapcici|bratwurst|würstchen|wurst|schinken|bacon|speck|kasseler|rind|beef|schwein|kotelett|lamm|ente|leberkäse|salami|gyros|steak|schnitzel|roulade|surf n|big mac|cheeseburger|chili con carne|bolognese|kilokick|mett|zwiebel-schinken|cordon/i;
+const VEGOK=/gehackt|linsen-bolognese|gemüse-bolognese|veggie|vegetarisch|sin carne|fleischtomate/gi;
+const isMeat=t=>MEAT.test(String(t||'').replace(VEGOK,''));
 const MAIN=/pfanne|auflauf|gratin|lasagne|curry|suppe|eintopf|topf|risotto|nudel|pasta|spaghetti|linguine|gnocchi|frikadell|burger|pizza|flammkuchen|hähnchen|chicken|lachs|garnel|kabeljau|fisch|gulasch|hack|bällchen|bifteki|cevapcici|schnitzel|roulade|braten|kotelett|steak|gefüllte|shakshuka|menemen|frittata|omelette|nuggets|spiesse|puffer|gemüse|calzone|cannelloni|tacos|bowl|geschnetzelt|frikassee|currywurst|würstchen|bratwurst|kasseler|leberkäse|börek|medaillons|filet|halloumi|ofenkäse|camembert|tikka|arrabiata|zucchini-spaghetti|blumenkohlbombe|bratreis|cordon|kuchen/i;
 const NOTMAIN=/dip|sauce$|aioli|ketchup|pesto$|aufstrich|creme$|hummus|röllchen|schiffchen|sushi|salat|snack|chips|knuspriger bacon|küchlein|marmelade|sirup|kaffee|torte|schnitten|törtchen|käsekuchen|kilokick|knusprige zwiebel|pommes|nester|bruschetta|kohlrollen|brot|toast|avocado$|gefüllte avocado|piccolinis|smashed|spargel$|tomaten$|zucchini$|champignons$|paprikas$|gürkchen|blumenkohlreis|blumenkohlpüree$/i;
 const PROT=/hähnchen|chicken|huhn|hühn|pute|lachs|thunfisch|garnel|kabeljau|fisch|hack|frikadell|bratwurst|würstchen|wurst|schinken|bacon|kasseler|rind|beef|schwein|lamm|feta|halloumi|tofu|camembert|ei(er)?\b/i;
 const plCfg=()=>cfg('plan');
 const plPrefs=()=>{const c=plCfg();return{dev:c.dev||['TM','HF','HO'],meat:c.meat??'3',own:c.own!==false,books:c.books!==false,nope:c.nope||[],fav:c.fav||[]}};
 function savePlan(o){put('config',{...plCfg(),id:'plan',...o})}
+const vegOn=d=>{const v=plCfg().veg;return !!(v&&v.from&&d>=v.from&&d<=(v.to||v.from))};
+const bookMeat=()=>new Set(cfg('bookveg').meat||[]);
 const favKey=n=>String(n||'').trim().toLowerCase();
 const isFav=n=>(plCfg().fav||[]).some(f=>favKey(f)===favKey(n));
 function toggleFav(n){const f=plCfg().fav||[];const on=isFav(n);savePlan({fav:on?f.filter(x=>favKey(x)!==favKey(n)):[...f,n]});toast(on?'Von „Geht immer“ genommen':'Auf „Geht immer“ gesetzt ♥');return !on}
@@ -555,11 +561,11 @@ function holi(d){const y=+d.slice(0,4);if(!holC[y]){const E=easter(y),o=(n,l)=>[
   [y+'-10-03','Tag der Deutschen Einheit'],[y+'-10-31','Reformationstag'],[y+'-12-24','Heiligabend'],[y+'-12-25','1. Weihnachtstag'],[y+'-12-26','2. Weihnachtstag'],[y+'-12-31','Silvester']])}
  return holC[y][d]||''}
 let plPoolC=null,plPoolK='';
-function plPool(){const k=S.recipes.length+'|'+S.books.length;if(plPoolC&&plPoolK===k)return plPoolC;plPoolK=k;
- const own=S.recipes.map(r=>{const tm=String(r.time||'');return{dish:r.name,name:r.name,src:'own',r,dev:devOf(r),veg:!MEAT.test(r.name),
+function plPool(){const k=S.recipes.length+'|'+S.books.length+'|'+(cfg('bookveg').meat||[]).length;const BM=bookMeat();if(plPoolC&&plPoolK===k)return plPoolC;plPoolK=k;
+ const own=S.recipes.map(r=>{const tm=String(r.time||'');return{dish:r.name,name:r.name,src:'own',r,dev:devOf(r),veg:!isMeat(r.name)&&!(r.ingr||[]).some(isMeat),
   slow:/\b([4-9]\d) ?Min|Ofen/.test(tm),we:/raclette/i.test(r.name),grill:/grill/i.test(tm+r.name),reste:/reste/i.test(r.name),soup:/suppe|eintopf/i.test(r.name)}});
  const bk=bkAll().filter(x=>(x.k==='Herzhaft'||x.k==='Suppe & Eintopf')&&MAIN.test(x.n)&&!NOTMAIN.test(x.n)).map(x=>({dish:bkLabel(x),name:x.n,src:'book',dev:/^hf/.test(x.b)?'HF':/^km/.test(x.b)?'TM':'HO',
-  veg:!MEAT.test(x.n),soup:x.k==='Suppe & Eintopf'||/suppe|eintopf|topf\b/i.test(x.n),slow:/braten|roulade|lasagne|cannelloni/i.test(x.n)}));
+  veg:!isMeat(x.n)&&!BM.has(bkLabel(x)),soup:x.k==='Suppe & Eintopf'||/suppe|eintopf|topf\b/i.test(x.n),slow:/braten|roulade|lasagne|cannelloni/i.test(x.n)}));
  return plPoolC=own.concat(bk)}
 function plBusy(d){const e=evOn(d).filter(x=>x.time&&x.time>='16:00');return e.length?e[0]:null}
 function plScore(c,d,ctx){const P=plPrefs();let s=Math.random()+(c.src==='own'?.35:0)+(P.fav.includes(c.dish)?.6:0);const why=[];
@@ -571,7 +577,7 @@ function plScore(c,d,ctx){const P=plPrefs();let s=Math.random()+(c.src==='own'?.
  return{s,why,pr}}
 function plChoose(d,ctx,excl){const P=plPrefs(),mo=parse(d).getMonth()+1,wd=parse(d).getDay();
  const cand=plPool().filter(c=>(c.src==='own'?P.own:P.books)&&P.dev.includes(c.dev)&&!P.nope.includes(c.dish)&&!ctx.used.has(c.dish)&&!excl.includes(c.dish)&&!ctx.recent.has(norm(c.dish))
-  &&!c.reste&&!(c.grill&&(mo<4||mo>9))&&!(c.we&&wd!==5&&wd!==6&&!holi(d))&&!(c.soup&&ctx.soups>=1)&&(c.veg||(P.meat!=='0'&&(P.meat==='x'||ctx.meat<+P.meat))));
+  &&!c.reste&&!(c.grill&&(mo<4||mo>9))&&!(c.we&&wd!==5&&wd!==6&&!holi(d))&&!(c.soup&&ctx.soups>=1)&&(c.veg||(!vegOn(d)&&P.meat!=='0'&&(P.meat==='x'||ctx.meat<+P.meat))));
  let best=null;for(const c of cand){const r=plScore(c,d,ctx);if(!best||r.s>best.r.s)best={c,r}}
  return best}
 function plCtx(days,skip){const wk=days[0];const recent=new Set(S.meals.filter(m=>m.dish&&m.id>=ymd(addDays(parse(wk),-21))&&m.id<wk).map(m=>norm(m.dish)));
@@ -618,6 +624,7 @@ function renderPlan(){
  $('plPrefs').innerHTML=`<div class="pills" style="margin:8px 0">${Object.entries(DEV).map(([k,l])=>`<label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-pdev="${k}"${P.dev.includes(k)?' checked':''}>${l}</label>`).join('')}</div>
   <div class="pills" style="margin:8px 0"><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-psrc="own"${P.own?' checked':''}>Eigene Rezepte</label><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-psrc="books"${P.books?' checked':''}>Kochbücher</label>
   <select class="fld" id="plMeat" aria-label="Fleisch und Fisch">${[['0','nur vegetarisch'],['2','Fleisch/Fisch höchstens 2× pro Woche'],['3','Fleisch/Fisch höchstens 3× pro Woche'],['4','Fleisch/Fisch höchstens 4× pro Woche'],['x','Fleisch/Fisch egal']].map(([v,l])=>`<option value="${v}"${P.meat===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="pills" style="margin:8px 0;align-items:center"><span class="m">Komplett vegetarisch von</span><input type="date" class="fld" id="plVF" value="${esc((plCfg().veg||{}).from||'')}" aria-label="Vegetarisch von"><span class="m">bis</span><input type="date" class="fld" id="plVT" value="${esc((plCfg().veg||{}).to||'')}" aria-label="Vegetarisch bis"></div>
   ${P.nope.length?`<p class="m">Nicht mehr vorschlagen:</p><div class="pills">${P.nope.map(n=>`<button class="sm" data-unnope="${esc(n)}" title="Wieder vorschlagen">${esc(n)} ✕</button>`).join('')}</div>`:''}`;
 }
 document.addEventListener('click',e=>{
@@ -633,7 +640,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.hasAttribute&&t.hasAttribute('data-plin')){const v=t.value.trim();const d=t.closest('[data-pd]').dataset.pd;if(!v)return;t.value='';t.blur();savePlan({days:{...(plCfg().days||{}),[d]:{dish:v,lock:true}}});return}
  if(t.dataset&&t.dataset.pdev){const P=plPrefs();const dev=t.checked?[...new Set([...P.dev,t.dataset.pdev])]:P.dev.filter(x=>x!==t.dataset.pdev);if(!dev.length){t.checked=true;toast('Mindestens ein Gerät');return}savePlan({dev});return}
  if(t.dataset&&t.dataset.psrc){savePlan({[t.dataset.psrc]:t.checked});return}
- if(t.id==='plMeat')savePlan({meat:t.value})});
+ if(t.id==='plMeat')savePlan({meat:t.value});
+ if(t.id==='plVF'||t.id==='plVT'){const f=$('plVF').value,to=$('plVT').value;savePlan({veg:f?{from:f,to:to&&to>=f?to:f}:null});toast(f?'Vegetarisch '+fmt(f)+' bis '+fmt(to&&to>=f?to:f):'Vegetarischer Zeitraum entfernt')}});
 // ---------- Zutaten pro Rezept ----------
 const BASIS=/^(salz|pfeffer|salz und pfeffer|salz, pfeffer|öl|olivenöl|rapsöl|essig|wasser|zucker|muskat|paprikapulver|gewürze?|kräuter der provence|currypulver|zimt|oregano|chili|chiliflocken|brühe|gemüsebrühe)\b/i;
 function zLines(){return ($('bT').value||cfg('bring').text||'').split('\n').map(x=>x.trim()).filter(Boolean)}
