@@ -223,6 +223,7 @@ details.ck ul{margin:4px 0;padding-left:20px}
   <section class="box" style="margin-top:16px"><h2>Geht immer ♥ <small>Familienlieblinge</small></h2><ul class="l" id="favs"></ul><p class="note">Mit ♥ im Rezept landet ein Gericht hier. Der Wochenvorschlag nimmt Lieblinge bevorzugt.</p></section>
   <section class="box" style="margin-top:16px"><h2>Rezepte <small id="recCount"></small></h2>
    <input class="fld" id="recQ" type="search" placeholder="Rezept suchen" aria-label="Rezept suchen" style="width:100%;margin-bottom:10px">
+   <div class="pills" id="recF" style="margin-bottom:8px"></div>
    <div id="recipes"></div>
    <details class="ck" style="margin-top:10px"><summary>Neues Rezept anlegen</summary>
     <form class="add" id="recForm"><input type="text" id="rN" placeholder="Name des Gerichts" required><input type="text" id="rZ" placeholder="Zeit, z. B. 20 Min"><textarea id="rI" placeholder="Zutaten, eine pro Zeile"></textarea><textarea id="rS" placeholder="Zubereitung, ein Schritt pro Zeile"></textarea><input type="text" id="rH" placeholder="Hinweis, z. B. Fleisch optional"><input type="text" id="rQ" placeholder="Quelle, z. B. Oma, Chefkoch-Link, Buch S. 12"><button class="btn">Rezept speichern</button></form>
@@ -527,7 +528,7 @@ const linkify=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="
 const vegTxt=x=>vegOn(TODAY)?String(x).replace(/Aufschnitt/g,'vegetarischer Aufschnitt oder Käse'):x;
 const recNote=n=>vegOn(TODAY)&&/^Fleisch optional/i.test(n||'')?'':n;
 const recHtml=r=>`<h2>${esc(r.name)}</h2>${r.time?`<div class="m">${esc(r.time)}</div>`:''}${(r.ingr||[]).length?`<h3>Zutaten</h3><ul>${r.ingr.map(x=>'<li>'+esc(vegTxt(x))+'</li>').join('')}</ul>`:''}${(r.steps||[]).length?`<h3>Zubereitung</h3><ol>${r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`:''}${recNote(r.note)?`<p class="note">${esc(vegTxt(r.note))}</p>`:''}${r.src?`<p class="m">Quelle: ${linkify(r.src)}</p>`:''}`;
-let openRec=null;
+let openRec=null,recCol='';
 function showRec(id){const r=get('recipes',id);if(!r)return;openRec=id;openBook=null;$('rToBring').hidden=false;setTimeout(favLbl);$('rBody').innerHTML=recHtml(r);$('rdlg').showModal()}
 function toBring(id){const r=get('recipes',id);if(!r)return;const all=r.ingr||[];const need=all.filter(l=>!S.stock.some(s=>s.st==='da'&&usesIngr(s,l)));
  const cur=$('bT').value.trim();const have=new Set(cur.split('\n').map(stKey));const add=need.filter(l=>!have.has(stKey(l)));
@@ -563,13 +564,13 @@ function holi(d){const y=+d.slice(0,4);if(!holC[y]){const E=easter(y),o=(n,l)=>[
  return holC[y][d]||''}
 let plPoolC=null,plPoolK='';
 function plPool(){const k=S.recipes.length+'|'+S.books.length+'|'+(cfg('bookveg').meat||[]).length;const BM=bookMeat();if(plPoolC&&plPoolK===k)return plPoolC;plPoolK=k;
- const own=S.recipes.map(r=>{const tm=String(r.time||'');return{dish:r.name,name:r.name,src:'own',r,dev:devOf(r),veg:!isMeat(r.name)&&!(r.ingr||[]).some(isMeat),
+ const own=S.recipes.filter(r=>!r.kind||r.kind==='main').map(r=>{const tm=String(r.time||'');return{dish:r.name,name:r.name,src:'own',r,dev:devOf(r),veg:typeof r.veg==='boolean'?r.veg:!isMeat(r.name)&&!(r.ingr||[]).some(isMeat),col:(r.cols||(r.col?[r.col]:[])).join(', '),
   slow:/\b([4-9]\d) ?Min|Ofen/.test(tm),we:/raclette/i.test(r.name),grill:/grill/i.test(tm+r.name),reste:/reste/i.test(r.name),soup:/suppe|eintopf/i.test(r.name)}});
  const bk=bkAll().filter(x=>(x.k==='Herzhaft'||x.k==='Suppe & Eintopf')&&MAIN.test(x.n)&&!NOTMAIN.test(x.n)).map(x=>({dish:bkLabel(x),name:x.n,src:'book',dev:/^hf/.test(x.b)?'HF':/^km/.test(x.b)?'TM':'HO',
   veg:!isMeat(x.n)&&!BM.has(bkLabel(x)),soup:x.k==='Suppe & Eintopf'||/suppe|eintopf|topf\b/i.test(x.n),slow:/braten|roulade|lasagne|cannelloni/i.test(x.n)}));
  return plPoolC=own.concat(bk)}
 function plBusy(d){const e=evOn(d).filter(x=>x.time&&x.time>='16:00');return e.length?e[0]:null}
-function plScore(c,d,ctx){const P=plPrefs();let s=Math.random()+(c.src==='own'?.35:0)+(P.fav.includes(c.dish)?.6:0);const why=[];
+function plScore(c,d,ctx){const P=plPrefs();let s=Math.random()+(c.src==='own'?.25:0)+(P.fav.includes(c.dish)?.6:0);const why=[];
  let soon=[],have=0;for(const st of plHits(c)){if(ctx.su&&ctx.su.has(st.id))continue;const e=stState(st).exp;if(e&&(e.soon||e.late)&&st.exp>=d)soon.push(st.name);else have++}
  if(soon.length){s+=1.2*soon.length;why.push('verbraucht '+soon.join(', '))}else if(have){s+=.2*have;why.push(have===1?'1 Zutat schon da':have+' Zutaten schon da')}
  const wd=parse(d).getDay(),busy=plBusy(d);
@@ -590,7 +591,7 @@ let plWkSel='';
 const plWeek=()=>{const t=parse(TODAY).getDay();const def=(t>=4||t===0)?ymd(addDays(parse(monday(TODAY)),7)):monday(TODAY);if(!plWkSel)plWkSel=def;return plWkSel};
 const plDays=wk=>[...Array(7)].map((_,i)=>ymd(addDays(parse(wk),i))).filter(d=>d>=TODAY);
 function plWhy(dish,d){const c=plPool().find(x=>x.dish===dish);if(!c)return 'eigene Eingabe';const r=plScore(c,d,{prots:[],prevDev:''});
- return [DEV[c.dev],c.src==='own'?'eigenes Rezept':'Kochbuch',c.veg?'vegetarisch':'',...r.why].filter(Boolean).join(' · ')}
+ return [DEV[c.dev],c.col?'Cookidoo · '+c.col:c.src==='own'?'eigenes Rezept':'Kochbuch',c.veg?'vegetarisch':'',...r.why].filter(Boolean).join(' · ')}
 function plPropose(all){const wk=plWeek(),days=plDays(wk),cur=plCfg().wk===wk?{...(plCfg().days||{})}:{};
  for(const d of days){if(!cur[d]){const m=get('meals',d);if(m&&m.dish)cur[d]={dish:m.dish,lock:true}}}
  const out={};const ctx={used:new Set(),recent:new Set(S.meals.filter(m=>m.dish&&m.id>=ymd(addDays(parse(wk),-21))&&m.id<wk).map(m=>norm(m.dish))),soups:0,meat:0,prots:[],prevDev:''};
@@ -1001,10 +1002,13 @@ function render(){
  }
  const bt_=$('bT');if(document.activeElement!==bt_){bt_.value=cfg('bring').text||''}
  const q=$('recQ').value.trim().toLowerCase();
- const rs=S.recipes.filter(r=>!q||(r.name||'').toLowerCase().includes(q)||(r.ingr||[]).join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
+ const KL={main:'Hauptgericht',side:'Beilage',snack:'Snack',sweet:'Süßes','sweet-main':'süßes Hauptgericht'};
+ const rc=r=>r.cols||(r.col?[r.col]:[]);const cols=[...new Set(S.recipes.flatMap(rc))].sort((a,b)=>a.localeCompare(b,'de'));if(recCol&&recCol!=='own'&&!cols.includes(recCol))recCol='';
+ $('recF').innerHTML=cols.length?[['','Alle'],['own','Eigene'],...cols.map(c=>[c,c+' (Cookidoo)'])].map(([v,l])=>`<button class="sm${recCol===v?' tag':''}" data-recf="${esc(v)}">${esc(l)}</button>`).join(''):'';
+ const rs=S.recipes.filter(r=>(!recCol||(recCol==='own'?!rc(r).length:rc(r).includes(recCol)))).filter(r=>!q||(r.name||'').toLowerCase().includes(q)||(r.ingr||[]).join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
  $('recCount').textContent=S.recipes.length?S.recipes.length+' gespeichert':'';
  const openIds=[...$('recipes').querySelectorAll('details[open]')].map(d=>d.dataset.id);
- $('recipes').innerHTML=rs.map(r=>`<details class="rec" data-id="${esc(r.id)}"${openIds.includes(r.id)?' open':''}><summary><span>${esc(r.name)}</span><span class="m">${esc(r.time||'')}</span></summary><div class="in">${recHtml(r).replace(/^<h2>.*?<\/h2>/,'')}<div class="pills" style="margin-top:8px"><button class="btn y" data-tob="${esc(r.id)}">Zutaten auf den Zettel</button><button class="sm" data-today="${esc(r.id)}">Heute kochen</button><button class="sm" data-favr="${esc(r.name)}">${isFav(r.name)?'♥':'♡'} Geht immer</button><button class="sm" data-k="recipes" data-id="${esc(r.id)}" data-a="x">Löschen</button></div></div></details>`).join('')||'<p class="empty">Noch keine Rezepte.</p>';
+ $('recipes').innerHTML=rs.map(r=>`<details class="rec" data-id="${esc(r.id)}"${openIds.includes(r.id)?' open':''}><summary><span>${esc(r.name)}</span><span class="m">${esc([r.kind&&r.kind!=='main'?KL[r.kind]:'',r.time||''].filter(Boolean).join(' · '))}${r.veg===false?'':rc(r).length?' · vegetarisch':''}${rc(r).includes('Glutenfrei')?' · glutenfrei':''}</span></summary><div class="in">${recHtml(r).replace(/^<h2>.*?<\/h2>/,'')}<div class="pills" style="margin-top:8px"><button class="btn y" data-tob="${esc(r.id)}">Zutaten auf den Zettel</button><button class="sm" data-today="${esc(r.id)}">Heute kochen</button><button class="sm" data-favr="${esc(r.name)}">${isFav(r.name)?'♥':'♡'} Geht immer</button><button class="sm" data-k="recipes" data-id="${esc(r.id)}" data-a="x">Löschen</button></div></div></details>`).join('')||'<p class="empty">Noch keine Rezepte.</p>';
 
  if(!$('bkList').contains(document.activeElement))renderBooks();
  if(!($('favs').contains(document.activeElement)&&document.activeElement.tagName==='SELECT'))renderFavs();
@@ -1035,6 +1039,7 @@ $('wPrev').onclick=()=>{wOff--;watchCals();render()};$('wNext').onclick=()=>{wOf
 // ---------- Aktionen ----------
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-rec]');if(r){showRec(r.dataset.rec);return}
+ const rf=e.target.closest('[data-recf]');if(rf){recCol=rf.dataset.recf;render();return}
  const fr=e.target.closest('[data-favr]');if(fr){toggleFav(fr.dataset.favr);return}
  const bk=e.target.closest('[data-bookref]');if(bk){showBook(bk.dataset.bookref);return}
  const tb=e.target.closest('[data-tob]');if(tb){toBring(tb.dataset.tob);return}
