@@ -566,7 +566,7 @@ let plPoolC=null,plPoolK='';
 function plPool(){const k=S.recipes.length+'|'+S.books.length+'|'+(cfg('bookveg').meat||[]).length;const BM=bookMeat();if(plPoolC&&plPoolK===k)return plPoolC;plPoolK=k;
  const own=S.recipes.filter(r=>!r.kind||r.kind==='main').map(r=>{const tm=String(r.time||'');return{dish:r.name,name:r.name,src:'own',r,dev:devOf(r),veg:typeof r.veg==='boolean'?r.veg:!isMeat(r.name)&&!(r.ingr||[]).some(isMeat),col:(r.cols||(r.col?[r.col]:[])).join(', '),
   slow:/\b([4-9]\d) ?Min|Ofen/.test(tm),we:/raclette/i.test(r.name),grill:/grill/i.test(tm+r.name),reste:/reste/i.test(r.name),soup:/suppe|eintopf/i.test(r.name)}});
- const bk=bkAll().filter(x=>(x.k==='Herzhaft'||x.k==='Suppe & Eintopf')&&MAIN.test(x.n)&&!NOTMAIN.test(x.n)).map(x=>({dish:bkLabel(x),name:x.n,src:'book',dev:/^hf/.test(x.b)?'HF':/^km/.test(x.b)?'TM':'HO',
+ const bk=bkAll().filter(x=>x.k==='Hauptgericht'||(x.k==='Herzhaft'||x.k==='Suppe & Eintopf')&&MAIN.test(x.n)&&!NOTMAIN.test(x.n)).map(x=>({dish:bkLabel(x),name:x.n,src:'book',dev:/^hf/.test(x.b)?'HF':/^km/.test(x.b)?'TM':'HO',
   veg:!isMeat(x.n)&&!BM.has(bkLabel(x)),soup:x.k==='Suppe & Eintopf'||/suppe|eintopf|topf\b/i.test(x.n),slow:/braten|roulade|lasagne|cannelloni/i.test(x.n)}));
  return plPoolC=own.concat(bk)}
 function plBusy(d){const e=evOn(d).filter(x=>x.time&&x.time>='16:00');return e.length?e[0]:null}
