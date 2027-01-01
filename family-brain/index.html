@@ -321,11 +321,12 @@ const path=k=>k==='priv'?'data/users/'+me:k;
 const local=k=>{try{return JSON.parse(localStorage.getItem('fb_'+k)||'[]')}catch(e){return []}};
 const saveLocal=k=>{try{localStorage.setItem('fb_'+k,JSON.stringify(S[k]))}catch(e){}};
 const remote=k=>db&&(k!=='priv'||me);
+let roShown=false;function roBanner(){if(roShown)return;roShown=true;const e=document.createElement('div');e.id='roBan';e.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#fde8e4;color:#5a2a22;border-radius:14px;padding:12px 14px;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.12)';e.textContent='Nur ansehen: In dieser Ansicht erkennt Claude dich nicht als Besitzerin, deshalb wird nichts gespeichert. Öffne das Family Brain in der Claude-App über Artefakte (angemeldet mit deinem Konto), nicht über den geteilten Link. Tippen zum Schließen.';e.onclick=()=>e.remove();document.body.appendChild(e)}
 async function put(k,o){
  o={...o};const id=o.id||uid();delete o.id;
  const i=S[k].findIndex(x=>x.id===id);const row={id,...o};
  if(i<0)S[k].push(row);else S[k][i]=row;render();
- if(remote(k)){try{await db.doc(path(k)+'/'+id).set(o)}catch(e){console.warn('put',k,id,e);toast('Konnte nicht speichern ('+String((e&&(e.code||e.message))||e).slice(0,80)+'). Bitte Screenshot an Claude schicken.')}}else saveLocal(k);
+ if(remote(k)){try{await db.doc(path(k)+'/'+id).set(o)}catch(e){console.warn('put',k,id,e);if(e&&e.code==='invalid_argument'){roBanner();return}toast('Konnte nicht speichern ('+String((e&&(e.code||e.message))||e).slice(0,80)+'). Bitte Screenshot an Claude schicken.')}}else saveLocal(k);
 }
 async function del(k,id){
  S[k]=S[k].filter(x=>x.id!==id);render();
@@ -1132,6 +1133,7 @@ KINDS.forEach(k=>S[k]=local(k));S.priv=local('priv');render();
  const d=await c.use('db');if(!d)return;
  db=d;mode='gemeinsam für die Familie';
  const u=await c.use('user');try{me=u?await u.id():null}catch(e){me=null}
+ try{if(u&&u.can&&await u.can('data.write')===false)roBanner()}catch(e){}
  const timer=setTimeout(()=>toast('Familiendaten laden noch …'),10000);
  KINDS.forEach(k=>{S[k]=[];db.collection(k).onSnapshot(s=>{clearTimeout(timer);S[k]=s.docs.map(x=>({id:x.id,...x.data()}));if(k==='config')watchCals();render()},()=>{clearTimeout(timer);toast('Konnte '+k+' nicht laden')})});
  if(me){S.priv=[];db.collection('data/users/'+me).onSnapshot(s=>{S.priv=s.docs.map(x=>({id:x.id,...x.data()}));render()})}
