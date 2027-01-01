@@ -325,11 +325,11 @@ async function put(k,o){
  o={...o};const id=o.id||uid();delete o.id;
  const i=S[k].findIndex(x=>x.id===id);const row={id,...o};
  if(i<0)S[k].push(row);else S[k][i]=row;render();
- if(remote(k)){try{await db.doc(path(k)+'/'+id).set(o)}catch(e){toast('Konnte nicht speichern. Fehlt dir die Schreibberechtigung?')}}else saveLocal(k);
+ if(remote(k)){try{await db.doc(path(k)+'/'+id).set(o)}catch(e){console.warn('put',k,id,e);toast('Konnte nicht speichern ('+String((e&&(e.code||e.message))||e).slice(0,80)+'). Bitte Screenshot an Claude schicken.')}}else saveLocal(k);
 }
 async function del(k,id){
  S[k]=S[k].filter(x=>x.id!==id);render();
- if(remote(k)){try{await db.doc(path(k)+'/'+id).delete()}catch(e){toast('Konnte nicht löschen')}}else saveLocal(k);
+ if(remote(k)){try{await db.doc(path(k)+'/'+id).delete()}catch(e){toast('Konnte nicht löschen ('+String((e&&(e.code||e.message))||e).slice(0,80)+')')}}else saveLocal(k);
 }
 const get=(k,id)=>S[k].find(x=>x.id===id);
 const cfg=id=>S.config.find(x=>x.id===id)||{};
